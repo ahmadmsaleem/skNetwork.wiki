@@ -1,0 +1,23 @@
+<diagram program="umletino" version="15.1"><zoom_level>18</zoom_level><element><id>UMLNote</id><coordinates><x>39</x><y>32</y><w>1296</w><h>72</h></coordinates><panel_attributes>Where the data lives
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>507</x><y>140</y><w>360</w><h>162</h></coordinates><panel_attributes>proxy
+--
+holds every network
+variable, one writer thread
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>57</x><y>554</y><w>342</w><h>162</h></coordinates><panel_attributes>lobby
+--
+copy in memory
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>525</x><y>554</y><w>342</w><h>162</h></coordinates><panel_attributes>lobby2
+--
+copy in memory
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>993</x><y>554</y><w>342</w><h>162</h></coordinates><panel_attributes>survival
+--
+copy in memory
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>255</x><y>284</y><w>342</w><h>306</h></coordinates><panel_attributes>lt=-&gt;
+write</panel_attributes><additional_attributes>10;145;170;10</additional_attributes></element><element><id>Relation</id><coordinates><x>327</x><y>284</y><w>342</w><h>306</h></coordinates><panel_attributes>lt=.&gt;
+delta</panel_attributes><additional_attributes>170;10;10;145</additional_attributes></element><element><id>Relation</id><coordinates><x>669</x><y>284</y><w>108</w><h>306</h></coordinates><panel_attributes>lt=-&gt;
+write</panel_attributes><additional_attributes>10;145;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>813</x><y>284</y><w>360</w><h>306</h></coordinates><panel_attributes>lt=-&gt;
+write</panel_attributes><additional_attributes>180;145;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>741</x><y>284</y><w>360</w><h>306</h></coordinates><panel_attributes>lt=.&gt;
+delta</panel_attributes><additional_attributes>10;10;180;145</additional_attributes></element><element><id>UMLNote</id><coordinates><x>57</x><y>770</y><w>1278</w><h>126</h></coordinates><panel_attributes>A read never leaves the server it runs on, so reading is free.
+Only writes travel. The proxy decides the new value and sends it to
+every server, including the one that asked.
+bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>
