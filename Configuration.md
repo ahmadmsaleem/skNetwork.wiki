@@ -1,5 +1,3 @@
-# Configuration
-
 skNetwork has two config files, both called `config.yml` and both in
 `plugins/skNetwork/`. One is created on the proxy, one on each game server.
 

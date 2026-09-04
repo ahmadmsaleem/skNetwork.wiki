@@ -1,5 +1,3 @@
-# Atomic changes
-
 An atomic change is done by the proxy, not by your server. The proxy handles one
 change at a time, so two servers can't lose each other's work.
 

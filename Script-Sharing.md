@@ -1,5 +1,3 @@
-# Script sharing
-
 skNetwork can keep `.sk` files on the proxy and send them to your game servers. Edit
 one copy, run one command, and every server loads the new version.
 

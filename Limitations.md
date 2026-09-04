@@ -1,5 +1,3 @@
-# Limitations
-
 What skNetwork can't do, and the rules your scripts have to follow.
 
 Read this before you write anything important. Most of these look fine when you test

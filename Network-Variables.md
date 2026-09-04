@@ -1,5 +1,3 @@
-# Network variables
-
 A network variable is a normal Skript variable with a `?` in front of the name.
 
 ```applescript

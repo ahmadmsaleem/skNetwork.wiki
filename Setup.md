@@ -1,5 +1,3 @@
-# Setup
-
 skNetwork is one jar file. The same file goes on your proxy and on every game server.
 It works out where it's running and turns on the right half.
 

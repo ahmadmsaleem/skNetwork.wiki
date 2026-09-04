@@ -1,5 +1,3 @@
-# Examples
-
 Complete scripts you can copy. Every one of these was run on a real three server
 network first.
 

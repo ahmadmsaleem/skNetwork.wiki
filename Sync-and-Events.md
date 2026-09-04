@@ -1,5 +1,3 @@
-# Sync and events
-
 A server doesn't have the network data the moment it starts. It has to connect to the
 proxy and receive everything first. That gap is short, but scripts that ignore it break
 in ways that are hard to find later.
