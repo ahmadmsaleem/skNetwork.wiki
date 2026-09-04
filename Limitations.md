@@ -97,13 +97,15 @@ Deleting a large list is slow. See [Speed](#speed) below.
 
 ## Some values cannot travel
 
-A value has to be turned into bytes on one server and read back on another. Not every
-Skript type survives that. Item types carrying item meta are one known example.
+skNetwork uses Skript's own serialiser, so anything Skript can save to `variables.csv`
+moves between servers. Text, numbers, booleans, dates, items, and locations all travel.
 
-If a server can't read a value, that variable is missing from its copy and a warning
+It goes wrong two ways. The receiving server may not understand the type, usually
+because its Skript version or its plugins differ. Or the type may not survive being
+serialised at all, in which case Skript can't save it locally either.
+
+When a server can't read a value, that variable is missing from its copy and a warning
 appears in its console. Other servers aren't affected.
-
-Numbers, text, dates, and true or false all travel fine.
 
 ## Every server needs the same versions
 
@@ -112,26 +114,6 @@ connects and refuses it with a clear message if the versions differ.
 
 They should also run the same Skript version and the same plugins. If one server has a
 plugin the others don't, values from that plugin can't be read anywhere else.
-
-## Cracked servers and offline mode
-
-skNetwork works fine on cracked servers. It never looks at who a player is.
-
-The catch is UUIDs. A premium player's UUID comes from Mojang. A cracked player's UUID
-is built from their name, so the two are different.
-
-That matters as soon as you key data the normal way:
-
-```applescript
-set {?coins::%uuid of player%} to 100
-```
-
-If some servers run in online mode and others don't, the same person counts as two
-players with two balances. Use the same mode everywhere. Mixing them is what causes
-this, not skNetwork.
-
-Keying by player name avoids it but brings a worse problem: a player who changes their
-name loses everything.
 
 ## A timeout is not a failure
 

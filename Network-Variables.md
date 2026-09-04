@@ -37,20 +37,28 @@ the whole network down.
 
 ## What you can store
 
-Text, whole numbers, decimals, true/false, and dates all work.
+skNetwork uses Skript's own serialiser. If Skript can save it to `variables.csv`, it
+can travel the network.
 
 ```applescript
-set {?name::1} to "eult"        # text
-set {?score::1} to 42           # whole number
-set {?rate::1} to 1.5           # decimal
-set {?vip::1} to true           # true or false
-set {?seen::1} to now           # date
+set {?name::1} to "eult"               # text
+set {?score::1} to 42                  # whole number
+set {?rate::1} to 1.5                  # decimal
+set {?vip::1} to true                  # true or false
+set {?seen::1} to now                  # date
+set {?kit::1} to diamond sword         # item
+set {?home::1} to location of player   # location
 ```
 
-Values are turned into bytes to travel between servers, and a few Skript types don't
-survive the trip. Items with custom names or enchantments are the usual problem. If a
-server can't read a value, it logs a warning and that one variable is missing there.
-See [Limitations](Limitations#some-values-cannot-travel).
+Lists of any of these work too.
+
+Two things can go wrong. The receiving server has to understand the type, so a value
+written by a plugin only one server has is unreadable everywhere else. And a few types
+don't survive being serialised at all. Test anything unusual before you rely on it.
+
+When a server can't read a value, it logs a warning and that one variable is missing
+there. Every other server is fine. See
+[Limitations](Limitations#some-values-cannot-travel).
 
 ## Checking if something is set
 
