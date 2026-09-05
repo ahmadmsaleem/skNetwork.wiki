@@ -15,7 +15,6 @@ prefix: "?"
 force-skript-config: true
 atomic-timeout: 5s
 display-values: true
-debug: false
 ```
 
 ### server-name
@@ -85,11 +84,6 @@ coins::123 = 100  (long, seq 1041)
 It costs a little work per write. Turn it off on a server that writes constantly and
 whose values nobody looks up. Values above 64 kB are sent without one either way.
 
-### debug
-
-Prints every change the server sends and receives. Useful while setting up, far too
-noisy to leave on.
-
 ## The proxy config
 
 ```yaml
@@ -110,6 +104,9 @@ scripts:
       - lobby2
   max-file-kb: 512
   max-total-mb: 16
+
+players: true
+remote-commands: false
 
 debug: false
 ```
@@ -178,6 +175,26 @@ than this gets the whole map, which is slower but always correct.
 
 Covered in full on [Script sharing](Script-Sharing).
 
+### players
+
+Whether the proxy keeps track of who is on which server, carries messages to them, and
+moves them between servers. Everything on [Network players](Network-Players) depends on
+it.
+
+Off means the proxy answers nothing about players. `all network servers` is empty on
+every server, `send network message` reaches nobody, and `connect network player` does
+nothing. Scripts still load.
+
+### remote-commands
+
+Whether one server may run a console command on another with
+`execute command ... on network server ...`.
+
+Off by default. Anyone who can write a script on one server would otherwise have
+console on every server. The proxy refuses and logs each attempt while it is off, and
+logs each command with the server that sent it while it is on. It warns you at startup
+when it is on.
+
 ### debug
 
 Prints every change the proxy applies, with the sequence number and which server sent it:
@@ -188,6 +205,12 @@ refused ADD atest::646069::word from lobby2: {atest::646069::word} holds a strin
 ```
 
 Useful while testing, far too noisy for a live network.
+
+## Statistics
+
+skNetwork sends anonymous usage numbers to bStats: how many servers, how many
+variables, which prefix, whether scripts are shared. Opt out for the whole server in
+`plugins/bStats/config.yml`, on the proxy and on each game server separately.
 
 ## Commands
 
@@ -203,7 +226,7 @@ Each half has its own name so a command always reaches the place you meant. See
 ```
 
 ```
-skNetwork  │  0.0.1  ·  protocol 6
+skNetwork  │  0.2.0  ·  protocol 8
 │
 │ State      READY
 │ Server     lobby
@@ -221,8 +244,9 @@ skNetwork  │  0.0.1  ·  protocol 6
 gone. A red `Storage` line reading `NOT CONFIGURED` means Skript isn't routing anything
 to skNetwork on this server.
 
-Two extra rows appear only when they matter. `Refused` counts outbound writes the proxy
-wouldn't take, and `Waiting` counts atomic changes still without an answer.
+Extra rows appear only when they matter. `Refused` counts outbound writes the proxy
+wouldn't take, `Waiting` counts atomic changes still without an answer, and
+`Last error` shows why the last connection ended.
 
 `resync` and `reconnect` differ by one thing. `reconnect` asks the proxy for what was
 missed. `resync` throws the local copy away and pulls everything, which is slower but
@@ -239,7 +263,7 @@ Aliases: `/sknetlocal` and `/sknl`.
 ```
 
 ```
-skNetwork  │  0.0.1  ·  protocol 6
+skNetwork  │  0.2.0  ·  protocol 8
 │
 │ Backends   3 servers
 │ Variables  56,183  seq 577,670
@@ -279,3 +303,4 @@ has to be granted there, because a proxy doesn't know who is op on a game server
 
 - [Setup](Setup) for first time installation.
 - [Script sharing](Script-Sharing) for the `scripts` section in full.
+- [Network players](Network-Players) for what `players` and `remote-commands` turn on.

@@ -1,23 +1,30 @@
-<diagram program="umletino" version="15.1"><zoom_level>18</zoom_level><element><id>UMLNote</id><coordinates><x>39</x><y>32</y><w>1296</w><h>72</h></coordinates><panel_attributes>Where the data lives
-bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>507</x><y>140</y><w>360</w><h>162</h></coordinates><panel_attributes>proxy
+<diagram program="umletino" version="15.1"><zoom_level>14</zoom_level><element><id>UMLNote</id><coordinates><x>76</x><y>14</y><w>1484</w><h>42</h></coordinates><panel_attributes>Where the data lives, and what travels
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>328</x><y>84</y><w>1232</w><h>126</h></coordinates><panel_attributes>proxy
 --
-holds every network
-variable, one writer thread
-bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>57</x><y>554</y><w>342</w><h>162</h></coordinates><panel_attributes>lobby
+the copy that counts: every network variable, kept here and written to network.csv
+{?coins::notch} = 100. One writer thread: writes are applied one at a time, in the order they arrive
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>328</x><y>448</y><w>336</w><h>126</h></coordinates><panel_attributes>lobby
 --
-copy in memory
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>525</x><y>554</y><w>342</w><h>162</h></coordinates><panel_attributes>lobby2
+copy in memory, never on disk
+{?coins::notch} = 100
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>552</x><y>196</y><w>42</w><h>280</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;10;10;180</additional_attributes></element><element><id>Text</id><coordinates><x>566</x><y>294</y><w>224</w><h>70</h></coordinates><panel_attributes>2 delta
+{?coins::notch} = 100</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>440</x><y>560</y><w>126</w><h>98</h></coordinates><panel_attributes>lt=-&gt;</panel_attributes><additional_attributes>10;10;10;50;70;50;70;10</additional_attributes></element><element><id>Text</id><coordinates><x>538</x><y>588</y><w>98</w><h>28</h></coordinates><panel_attributes>3 read</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>776</x><y>448</y><w>336</w><h>126</h></coordinates><panel_attributes>lobby2
 --
-copy in memory
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>993</x><y>554</y><w>342</w><h>162</h></coordinates><panel_attributes>survival
+copy in memory, never on disk
+{?coins::notch} = 100
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>1000</x><y>196</y><w>42</w><h>280</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;10;10;180</additional_attributes></element><element><id>Text</id><coordinates><x>1014</x><y>294</y><w>224</w><h>70</h></coordinates><panel_attributes>2 delta
+{?coins::notch} = 100</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>888</x><y>560</y><w>126</w><h>98</h></coordinates><panel_attributes>lt=-&gt;</panel_attributes><additional_attributes>10;10;10;50;70;50;70;10</additional_attributes></element><element><id>Text</id><coordinates><x>986</x><y>588</y><w>98</w><h>28</h></coordinates><panel_attributes>3 read</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>1224</x><y>448</y><w>336</w><h>126</h></coordinates><panel_attributes>survival
 --
-copy in memory
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>255</x><y>284</y><w>342</w><h>306</h></coordinates><panel_attributes>lt=-&gt;
-write</panel_attributes><additional_attributes>10;145;170;10</additional_attributes></element><element><id>Relation</id><coordinates><x>327</x><y>284</y><w>342</w><h>306</h></coordinates><panel_attributes>lt=.&gt;
-delta</panel_attributes><additional_attributes>170;10;10;145</additional_attributes></element><element><id>Relation</id><coordinates><x>669</x><y>284</y><w>108</w><h>306</h></coordinates><panel_attributes>lt=-&gt;
-write</panel_attributes><additional_attributes>10;145;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>813</x><y>284</y><w>360</w><h>306</h></coordinates><panel_attributes>lt=-&gt;
-write</panel_attributes><additional_attributes>180;145;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>741</x><y>284</y><w>360</w><h>306</h></coordinates><panel_attributes>lt=.&gt;
-delta</panel_attributes><additional_attributes>10;10;180;145</additional_attributes></element><element><id>UMLNote</id><coordinates><x>57</x><y>770</y><w>1278</w><h>126</h></coordinates><panel_attributes>A read never leaves the server it runs on, so reading is free.
-Only writes travel. The proxy decides the new value and sends it to
-every server, including the one that asked.
+copy in memory, never on disk
+{?coins::notch} = 100
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>1448</x><y>196</y><w>42</w><h>280</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;10;10;180</additional_attributes></element><element><id>Text</id><coordinates><x>1462</x><y>294</y><w>224</w><h>70</h></coordinates><panel_attributes>2 delta
+{?coins::notch} = 100</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>1336</x><y>560</y><w>126</w><h>98</h></coordinates><panel_attributes>lt=-&gt;</panel_attributes><additional_attributes>10;10;10;50;70;50;70;10</additional_attributes></element><element><id>Text</id><coordinates><x>1434</x><y>588</y><w>98</w><h>28</h></coordinates><panel_attributes>3 read</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>412</x><y>196</y><w>42</w><h>280</h></coordinates><panel_attributes>lt=-&gt;</panel_attributes><additional_attributes>10;180;10;10</additional_attributes></element><element><id>Text</id><coordinates><x>76</x><y>294</y><w>336</w><h>70</h></coordinates><panel_attributes>1 write
+set {?coins::notch} to 100
+halign=right</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>76</x><y>672</y><w>1484</w><h>182</h></coordinates><panel_attributes>1  A script on lobby writes. The write goes to the proxy and nowhere else. Any server may write; lobby is the one in this
+picture.
+2  The proxy applies it, appends it to its log, and sends the result to every server, lobby included. That is how the copies
+stay the same.
+3  A read never leaves the server it runs on. A script on survival reads {?coins::notch} from survival's own copy, so reading
+costs nothing.
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>76</x><y>868</y><w>1484</w><h>42</h></coordinates><panel_attributes>solid arrow: a write going up      dashed arrow: the result coming back down      loop: a read, local and free
 bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

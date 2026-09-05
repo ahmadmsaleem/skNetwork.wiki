@@ -1,15 +1,27 @@
-<diagram program="umletino" version="15.1"><zoom_level>13</zoom_level><element><id>UMLNote</id><coordinates><x>234</x><y>35</y><w>988</w><h>52</h></coordinates><panel_attributes>What happens when a game server starts
-bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>351</x><y>113</y><w>182</w><h>52</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>923</x><y>113</y><w>182</w><h>52</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>165</y><w>39</w><h>611</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;445</additional_attributes></element><element><id>Relation</id><coordinates><x>1001</x><y>165</y><w>39</w><h>611</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;445</additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>191</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=-&gt;
-HELLO  name, token, protocol, last seq</panel_attributes><additional_attributes>10;24;450;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>234</x><y>256</y><w>390</w><h>65</h></coordinates><panel_attributes>a wrong token or protocol
-is refused right here
-bg=#f8d0d0</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>321</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=.&gt;
-WELCOME</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>373</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=.&gt;
-SNAPSHOT  every variable, in chunks</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>438</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=.&gt;
-SNAPSHOT  ...</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>490</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=.&gt;
-SYNCED</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>234</x><y>555</y><w>390</w><h>78</h></coordinates><panel_attributes>only now are writes accepted,
-and 'on network sync' fires
-bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>633</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=-&gt;
-MUTATE  a write</panel_attributes><additional_attributes>10;24;450;24</additional_attributes></element><element><id>Relation</id><coordinates><x>429</x><y>698</y><w>611</w><h>65</h></coordinates><panel_attributes>lt=.&gt;
-DELTA  to every server</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>286</x><y>789</y><w>884</w><h>78</h></coordinates><panel_attributes>Before SYNCED the copy is empty, so every 'is not set' check says yes.
-That is why writes are refused until it lands.
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>210</x><y>10</y><w>1120</w><h>30</h></coordinates><panel_attributes>What happens when a game server starts
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>450</x><y>60</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>950</x><y>60</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>90</y><w>30</w><h>840</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;812</additional_attributes></element><element><id>Relation</id><coordinates><x>1010</x><y>90</y><w>30</w><h>840</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;812</additional_attributes></element><element><id>UMLNote</id><coordinates><x>210</x><y>120</y><w>220</w><h>90</h></coordinates><panel_attributes>SYNCING: the copy is empty.
+Reads answer "not set" for
+everything, and writes are
+refused and counted.
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>230</y><w>530</w><h>50</h></coordinates><panel_attributes>lt=-&gt;
+1 HELLO   name, token, protocol version, last
+sequence number seen</panel_attributes><additional_attributes>10;20;510;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>1110</x><y>290</y><w>220</w><h>90</h></coordinates><panel_attributes>a wrong token, or a jar
+speaking another protocol:
+REJECT, with the reason
+printed on both consoles
+bg=#f8d0d0</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>380</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+2 WELCOME</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>440</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+3 SNAPSHOT   up to 500 variables, at most 4 MB</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>530</y><w>530</w><h>60</h></coordinates><panel_attributes>lt=.&gt;
+SNAPSHOT   ... applied 2000 per tick, so a big
+map takes a few ticks and never freezes the
+server</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>590</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+4 SYNCED</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>210</x><y>660</y><w>220</w><h>90</h></coordinates><panel_attributes>READY: writes are accepted,
+"on network sync" fires,
+and this server reports who
+is online.
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>750</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=-&gt;
+5 MUTATE   a write</panel_attributes><additional_attributes>10;20;510;20</additional_attributes></element><element><id>Relation</id><coordinates><x>510</x><y>820</y><w>530</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+6 DELTA   the result, to every server, lobby
+included</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>210</x><y>890</y><w>1120</w><h>50</h></coordinates><panel_attributes>Before SYNCED every "is not set" check says yes, because the copy is empty. That is why writes are refused until then, and why anything on
+join needs "network is synced" in front of it.
 bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

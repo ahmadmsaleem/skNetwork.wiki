@@ -2,6 +2,8 @@ A server doesn't have the network data the moment it starts. It has to connect t
 proxy and receive everything first. That gap is short, but scripts that ignore it break
 in ways that are hard to find later.
 
+This page covers the startup rule, the three events, and `network server name`.
+
 ## The startup problem
 
 When a server starts, its copy of the network variables is empty.
@@ -98,6 +100,12 @@ reconnects.
 
 Reconnecting is automatic. The wait starts at 1 second and doubles up to 30 seconds.
 
+![Sequence diagram: after losing the proxy, lobby sends HELLO with the last sequence number it saw, the proxy answers WELCOME resuming, replays only the missed DELTAs, then SYNCED, and on network sync fires again.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/reconnect.png)
+
+A proxy that goes quiet without closing the connection is noticed after six unanswered
+pings, half a minute. The server drops the connection itself and the next sync pulls
+everything, in case writes sent into the silence never arrived.
+
 Both events were checked by running `/sknet reconnect` on a live server:
 
 ```
@@ -106,6 +114,67 @@ EVENT: network sync fired on lobby
 ```
 
 They arrived one second apart.
+
+## on network variable change
+
+Fires on every server the moment a network variable changes, including the server
+that wrote it.
+
+```applescript
+on network variable change:
+	broadcast "%the changed variable% is now %the new value%"
+```
+
+Give it a name to listen to one branch instead of every write on the network. A `*`
+is a wildcard, the same as `/sknetproxy dump`:
+
+```applescript
+on network variable change of "coins::*":
+	send "%the changed variable% went from %the old value% to %the new value%" to console
+```
+
+Three expressions work inside it:
+
+| Expression | Holds |
+|---|---|
+| `the changed variable` | The name, without the prefix, the way it travels between servers. |
+| `the new value` | The value now. Unset when the variable was deleted. |
+| `the old value` | The value before the change. Unset when there was none, and for a list delete. |
+
+The old value comes from the proxy, not from this server's copy. That matters on the
+server that made the change, because Skript updates its own copy before the change
+comes back, so a local read would already show the new number.
+
+Names are lowercased, both the one you write after `of` and the one in
+`the changed variable`, because Skript treats variable names that way.
+
+![Sequence diagram: lobby sets coins::notch to 150 and sends MUTATE, the proxy records 100 becoming 150 and sends a DELTA carrying both values to lobby and survival, and the event fires on both with new value 150 and old value 100.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/variable-change.png)
+
+Nothing fires while a snapshot is arriving, so a server joining doesn't replay the
+whole map as changes. A reconnect that only catches up on what it missed is quiet in
+the same way.
+
+A common use is a cross-server inbox: write to a variable named after the player, and
+whichever server has them delivers it.
+
+```applescript
+command /msg <text> <text>:
+	trigger:
+		set {?inbox::%arg-1%} to "%player%: %arg-2%"
+
+on network variable change of "inbox::*":
+	set {_name} to the last element of the changed variable split at "::"
+	set {_who} to {_name} parsed as player
+	if {_who} is online:
+		send "&d[mail] %the new value%" to {_who}
+```
+
+Deleting a list fires once, with the list name, not once per entry:
+
+```applescript
+delete {?team::red::*}
+# fires with the changed variable = "team::red::*" and no new value
+```
 
 ## network server name
 
@@ -164,5 +233,6 @@ Only the first one wins.
 ## See also
 
 - [Examples](Examples) for complete scripts.
+- [Network players](Network-Players) for who is online where, without keeping a list yourself.
 - [Atomic changes](Atomic-Changes) for the `if it is not set` form.
 - [Limitations](Limitations#writes-are-refused-until-the-first-sync) on the startup gap.

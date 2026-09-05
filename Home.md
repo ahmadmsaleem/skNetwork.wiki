@@ -14,6 +14,13 @@ send "You have %{?coins::%player%}% coins"
 Reading costs nothing. Your server answers from its own copy. Only writes go to the
 proxy.
 
+It also knows who is on which server, and can reach them from anywhere:
+
+```applescript
+send network message "&aYou were paid $50." to network player "Notch"
+connect network player "%player%" to "survival"
+```
+
 ![The proxy holds every network variable. Each game server keeps a copy in memory. Writes travel to the proxy, deltas come back to every server.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/architecture.png)
 
 ## Start here
@@ -24,11 +31,13 @@ proxy.
 
 - [Network variables](Network-Variables): reading, writing, lists, naming.
 - [Atomic changes](Atomic-Changes): counting and spending safely.
-- [Sync and events](Sync-and-Events): startup rules and the two events.
+- [Network players](Network-Players): who is where, messages, moving players, remote commands.
+- [Sync and events](Sync-and-Events): startup rules and the three events.
 - [Script sharing](Script-Sharing): push `.sk` files from the proxy.
 
 ## Reference
 
+- [Syntax reference](Syntax-Reference): every condition, effect, expression and event on one page.
 - [Configuration](Configuration): every option in both configs, plus the commands.
 - [Examples](Examples): full scripts you can copy.
 - [Limitations](Limitations): what skNetwork can't do.

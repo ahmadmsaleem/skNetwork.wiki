@@ -1,0 +1,24 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>70</x><y>80</y><w>1420</w><h>34</h></coordinates><panel_attributes>on network variable change
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>310</x><y>130</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>710</x><y>130</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>1110</x><y>130</y><w>140</w><h>30</h></coordinates><panel_attributes>survival</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>370</x><y>160</y><w>30</w><h>460</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;438</additional_attributes></element><element><id>Relation</id><coordinates><x>770</x><y>160</y><w>30</w><h>460</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;438</additional_attributes></element><element><id>Relation</id><coordinates><x>1170</x><y>160</y><w>30</w><h>460</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;438</additional_attributes></element><element><id>UMLNote</id><coordinates><x>70</x><y>190</y><w>220</w><h>90</h></coordinates><panel_attributes>set {?coins::notch} to 150.
+Skript's own copy on lobby
+already says 150 before
+anything is sent.
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>370</x><y>280</y><w>430</w><h>40</h></coordinates><panel_attributes>lt=-&gt;
+1 MUTATE   coins::notch = 150</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>740</x><y>346</y><w>260</w><h>30</h></coordinates><panel_attributes>coins::notch: 100 becomes 150
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>370</x><y>402</y><w>430</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+2 DELTA   coins::notch, new value 150, old
+value 100</panel_attributes><additional_attributes>410;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>770</x><y>402</y><w>430</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+2 DELTA   coins::notch, new value 150, old
+value 100</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>70</x><y>468</y><w>220</w><h>110</h></coordinates><panel_attributes>the event fires:
+changed variable =
+coins::notch
+new value = 150
+old value = 100
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>1270</x><y>468</y><w>220</w><h>110</h></coordinates><panel_attributes>the event fires:
+changed variable =
+coins::notch
+new value = 150
+old value = 100
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>70</x><y>618</y><w>1420</w><h>50</h></coordinates><panel_attributes>The old value rides in the delta, because by the time the change comes back to lobby its own copy has already moved on. Nothing fires while a snapshot is arriving, a reconnect
+that only replays what was missed is quiet too, and deleting a list fires once with the list name.
+bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

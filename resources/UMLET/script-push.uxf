@@ -1,17 +1,19 @@
-<diagram program="umletino" version="15.1"><zoom_level>12</zoom_level><element><id>UMLNote</id><coordinates><x>216</x><y>72</y><w>912</w><h>48</h></coordinates><panel_attributes>Pushing scripts from the proxy
-bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>324</x><y>144</y><w>168</w><h>48</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>852</x><y>144</y><w>168</w><h>48</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>192</y><w>36</w><h>540</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;430</additional_attributes></element><element><id>Relation</id><coordinates><x>924</x><y>192</y><w>36</w><h>540</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;430</additional_attributes></element><element><id>UMLNote</id><coordinates><x>216</x><y>216</y><w>360</w><h>48</h></coordinates><panel_attributes>/sknetproxy push
-bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>276</y><w>564</w><h>60</h></coordinates><panel_attributes>lt=-&gt;
-MANIFEST  every file and its hash</panel_attributes><additional_attributes>10;24;450;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>732</x><y>336</y><w>360</w><h>72</h></coordinates><panel_attributes>compares the hashes
-against its own disk,
-asks only for what changed
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>408</y><w>564</w><h>60</h></coordinates><panel_attributes>lt=-&gt;
-FETCH  the files it is missing</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>468</y><w>564</w><h>60</h></coordinates><panel_attributes>lt=.&gt;
-FILE  one script's bytes</panel_attributes><additional_attributes>10;24;450;24</additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>516</y><w>564</w><h>60</h></coordinates><panel_attributes>lt=.&gt;
-FILE  ...</panel_attributes><additional_attributes>10;24;450;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>720</x><y>564</y><w>360</w><h>72</h></coordinates><panel_attributes>writes to a staging folder,
-swaps it all in at once,
-then reloads
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>396</x><y>648</y><w>564</w><h>60</h></coordinates><panel_attributes>lt=-&gt;
-LOAD_RESULT  what loaded, what failed</panel_attributes><additional_attributes>450;24;10;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>264</x><y>744</y><w>816</w><h>84</h></coordinates><panel_attributes>If the connection drops halfway the staging folder is thrown away and
-nothing on the server changed. Errors come back with the file and the
-line number, so you see them on the proxy console.
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>150</x><y>30</y><w>1120</w><h>34</h></coordinates><panel_attributes>Pushing scripts from the proxy
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>390</x><y>80</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>890</x><y>80</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>450</x><y>110</y><w>30</w><h>600</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;580</additional_attributes></element><element><id>Relation</id><coordinates><x>950</x><y>110</y><w>30</w><h>600</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;580</additional_attributes></element><element><id>UMLNote</id><coordinates><x>150</x><y>140</y><w>220</w><h>30</h></coordinates><panel_attributes>/sknetproxy push
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>450</x><y>190</y><w>530</w><h>50</h></coordinates><panel_attributes>lt=-&gt;
+1 MANIFEST   every file this server should
+have, with a hash of each</panel_attributes><additional_attributes>10;20;510;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>1050</x><y>256</y><w>220</w><h>70</h></coordinates><panel_attributes>compares the hashes with
+its own disk and asks only
+for what changed
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>450</x><y>326</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=-&gt;
+2 FETCH   the files it is missing</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>450</x><y>382</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+3 FILE   one script</panel_attributes><additional_attributes>10;20;510;20</additional_attributes></element><element><id>Relation</id><coordinates><x>450</x><y>438</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+FILE   ...</panel_attributes><additional_attributes>10;20;510;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>1050</x><y>504</y><w>220</w><h>90</h></coordinates><panel_attributes>writes them to a staging
+folder, swaps the whole set
+into scripts/network/ at
+once, then reloads
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>450</x><y>614</y><w>530</w><h>50</h></coordinates><panel_attributes>lt=-&gt;
+4 LOAD_RESULT   what loaded, what failed, and
+on which line</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>150</x><y>710</y><w>1120</w><h>50</h></coordinates><panel_attributes>If the connection drops halfway, the staging folder is thrown away and nothing on the server has changed. Errors come back with the file and
+the line, so you read them on the proxy console instead of on every server.
 bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

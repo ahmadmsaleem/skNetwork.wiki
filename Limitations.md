@@ -17,6 +17,14 @@ on network disconnect:
 	broadcast "Lost the proxy. Money is read only for now."
 ```
 
+A proxy that vanishes without closing the connection, which is what a cable pull or a
+machine hard rebooting looks like, is noticed by its silence. Each game server pings it
+every five seconds and gives up after six unanswered pings. It then drops the
+connection and, once the proxy is back, pulls everything again instead of resuming,
+because anything written during the silence may never have arrived. The console says
+so when it happens. A proxy frozen for more than half a minute, by a very long garbage
+collection pause for example, gets the same treatment.
+
 ## Writes are refused until the first sync
 
 When a server starts, its copy is empty and stays empty until the proxy sends
@@ -95,6 +103,17 @@ remove player's name from {?online::%network server name%::*}
 
 Deleting a large list is slow. See [Speed](#speed) below.
 
+## Messages only reach players who are there
+
+`send network message` and `send network action bar` go to whichever server holds
+that player at that moment. Someone who logs off, or switches server, in the same
+instant misses it. There is no queue and no retry.
+
+The list of who is where changes one tick after a join or quit. Inside `on join`,
+`network players` doesn't include the joining player yet.
+
+See [Network players](Network-Players#timing).
+
 ## Some values cannot travel
 
 skNetwork uses Skript's own serialiser, so anything Skript can save to `variables.csv`
@@ -111,6 +130,11 @@ appears in its console. Other servers aren't affected.
 
 All servers must run the same skNetwork jar. The proxy checks this when a server
 connects and refuses it with a clear message if the versions differ.
+
+Skript has to be 2.16.0 or newer. On an older Skript, skNetwork registers its storage
+so Skript still loads normally, then refuses to start the network half and says so in
+the console. Your variables stay where they were, every write to a `?` variable is
+refused, and none of the network syntax loads until Skript is updated.
 
 They should also run the same Skript version and the same plugins. If one server has a
 plugin the others don't, values from that plugin can't be read anywhere else.
@@ -160,9 +184,19 @@ the top 10 balances, your script has to loop the whole list and work it out.
 
 ## Names and prefixes
 
+Variable names are not case sensitive. `{?Coins::Notch}` and `{?coins::notch}` are the
+same variable, the same as in Skript itself. Names travel lowercased, so that is how
+`/sknetproxy dump` and `the changed variable` show them.
+
+Server names are case sensitive. `"Survival"` and `"survival"` are two different
+servers to `network server ... is online` and to `execute command ... on network server`.
+Player names are not, so `network server of "notch"` finds `Notch`.
+
 The prefix in skNetwork's config and the pattern in Skript's `config.sk` have to agree.
-If they don't, Skript sends the wrong variables to skNetwork and you get a console
-warning.
+If they don't, Skript would take skNetwork's writes and then save every change the
+network sends back into `variables.csv` through the catch-all database. skNetwork
+checks for this at startup and switches network variables off on that server rather
+than let it happen, with a console message saying which line to fix.
 
 You can't use `#` as a prefix. It starts a comment in `config.sk`, so the pattern line
 would be cut in half and Skript would send skNetwork every variable on the server. When
@@ -178,8 +212,14 @@ Every game server needs its own `server-name`. If two share one:
 
 - both get the same pushed scripts
 - both write to the same names, so `{?online::lobby::*}` gets entries from both
+- `network players on "lobby"` shows whichever of the two reported last
 
 The proxy warns you when it notices, but it can't fix it.
+
+You may see that same warning once after a game server crashes hard or loses its
+network. The proxy is still holding the dead connection when the server comes back,
+because nothing ever told it the old one was gone. That is harmless: the old
+connection drops on its own, and the live server keeps its place on the network.
 
 ## Pushed scripts are replaced, not merged
 
@@ -212,6 +252,14 @@ thousands of entries during busy times.
 A large first sync is spread over several ticks so it doesn't freeze the server, but it
 still takes time.
 
+A game server that stops reading what the proxy sends, because it is frozen or hopelessly
+behind, is dropped once 64 MB is waiting for it. The proxy says so in its console. The
+server reconnects and catches up by itself. This is what stops one stuck server from
+running the proxy out of memory and taking the whole network down.
+
+`broadcast ... across the network` is one message per server, not one per player, so it
+is cheap. Sending a separate network message to each player in a loop is not.
+
 ## Security
 
 The connection between the game servers and the proxy is plain TCP. No encryption. The
@@ -230,13 +278,31 @@ every game server. Treat that folder like console access.
 There are no per variable permissions. Any script on any connected server can read and
 write any network variable.
 
+Any script on any connected server can also message, move, and look up any player on
+the network. With `remote-commands: true` in the proxy config, any script can run
+console commands on every server too. That is why it is off by default. Leave it off
+unless every person who can write a script on any server is someone you would give
+console on all of them.
+
+## Cracked servers and offline mode
+
+skNetwork never checks who a player is. It works the same with `online-mode=false`,
+and was tested that way.
+
+Two things follow from that. Player features match by name, so a message to `"Notch"`
+reaches whoever currently holds that name, and on a cracked network that is not
+guaranteed to be the same person every time. And variables keyed by UUID only line up
+across servers if every server derives the same UUID, which is the case when the proxy
+forwards player data (`ip_forward` on BungeeCord, `player-info-forwarding-mode` on
+Velocity) and not when each server makes up its own offline UUID.
+
 ## Things skNetwork does not do
 
-- send players between servers
-- send chat or messages between servers
-- share anything other than variables and `.sk` files
+- queue a message for a player who is offline
+- share anything other than variables, network state, and `.sk` files
 - work without a proxy
 - work with variables that have no prefix
+- encrypt the connection between the proxy and the game servers
 
 ## See also
 

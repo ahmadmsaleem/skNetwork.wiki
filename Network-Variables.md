@@ -147,6 +147,9 @@ at once:
 
 Use a player's UUID, not their name. Names change, UUIDs don't.
 
+Names are not case sensitive. `{?Coins::Notch}` and `{?coins::notch}` are the same
+variable, and both show up as `coins::notch` in `/sknetproxy dump`.
+
 ## Changing the prefix
 
 `?` is the default. Change it in `plugins/skNetwork/config.yml`:
@@ -183,8 +186,21 @@ if the atomic change succeeded:
 	give player a diamond
 ```
 
+## Reacting to a change
+
+Every server can run something the moment a variable changes, whichever server
+changed it:
+
+```applescript
+on network variable change of "coins::*":
+	send "%the changed variable% is now %the new value%" to console
+```
+
+See [Sync and events](Sync-and-Events#on-network-variable-change).
+
 ## See also
 
 - [Atomic changes](Atomic-Changes) for safe counting and spending.
-- [Sync and events](Sync-and-Events) for the startup rules.
+- [Sync and events](Sync-and-Events) for the startup rules and the change event.
+- [Network players](Network-Players) for who is online where.
 - [Limitations](Limitations) for what doesn't work.

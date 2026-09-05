@@ -7,7 +7,7 @@ It works out where it's running and turns on the right half.
 |---|---|---|
 | Java | 25 | 25 |
 | Minecraft | 1.21 to 26.2 | 26.1.2 |
-| Skript | 2.14.0 or newer | 2.16.2 |
+| Skript | 2.16.0 or newer | 2.16.2 |
 | Proxy | BungeeCord or Velocity | either |
 
 The proxy doesn't need Skript. Only the game servers do.
@@ -30,8 +30,8 @@ Cracked servers work. skNetwork never looks at who a player is, and it was teste
 `online-mode=false` on a live network. If you mix online mode and cracked servers, read
 [Limitations](Limitations#cracked-servers-and-offline-mode) first.
 
-Tested on Minecraft 1.21.11 and 26.1.2, Skript 2.14.3, 2.15.3 and 2.16.2, BungeeCord
-26.1 and Velocity 4.1.1.
+Tested on Minecraft 1.21.11 and 26.1.2, Skript 2.16.2, BungeeCord 26.1 and Velocity
+4.1.1. On an older Skript, skNetwork refuses to start and says so in the console.
 
 ## How it works
 
@@ -156,7 +156,7 @@ servers keep retrying until the proxy answers.
 Type `/sknetproxy` in the proxy console:
 
 ```
-skNetwork  │  0.0.1  ·  protocol 6
+skNetwork  │  0.2.0  ·  protocol 8
 │
 │ Backends   2 servers
 │ Variables  0  seq 0
@@ -173,7 +173,7 @@ port.
 Type `/sknet` on a game server:
 
 ```
-skNetwork  │  0.0.1  ·  protocol 6
+skNetwork  │  0.2.0  ·  protocol 8
 │
 │ State      READY
 │ Server     lobby
@@ -211,6 +211,22 @@ command /getcoins:
 
 Run `/setcoins 100` on the first server, move to the other, and run `/getcoins`. It says
 100.
+
+Then try reaching across servers. On any server:
+
+```applescript
+command /who:
+	trigger:
+		send "Servers: %all network servers%"
+		send "Players: %all network players%"
+
+command /shout <text>:
+	trigger:
+		broadcast "&e[%network server name%] %arg-1%" across the network
+```
+
+`/who` lists every connected server and everyone online on all of them. `/shout` reaches
+every player on every server. [Network players](Network-Players) has the rest.
 
 ## Sharing scripts from the proxy
 
@@ -307,11 +323,13 @@ The proxy console always works, with no setup.
 | `backends: 0` on the proxy | The token on both sides, and the port. The game server console prints the reason. |
 | `storage: NOT CONFIGURED` | Step 5. Restart the server once if this is its first start. |
 | `protocol mismatch` in the console | One machine has an older jar. Use the same jar everywhere. |
+| `needs Skript 2.16.0 or newer` in the console | Update Skript on that server. Nothing network related runs until you do. |
 | Writes do nothing, console says `not synced` | The server hasn't finished its first sync. See [Limitations](Limitations#writes-are-refused-until-the-first-sync). |
 | A value is missing on one server only | That server can't read the type. See [Limitations](Limitations#some-values-cannot-travel). |
 | Variables also appear in `variables.csv` | The block from step 5 is below `default:` instead of above it. |
 
-Turn on `debug: true` in either config for more detail in the console.
+Turn on `debug: true` in the proxy config to see every change it applies, with the
+server that sent it.
 
 ## Next
 

@@ -1,0 +1,29 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>170</x><y>20</y><w>1120</w><h>34</h></coordinates><panel_attributes>Losing the proxy and coming back
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>410</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>910</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>470</x><y>100</y><w>30</w><h>790</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;764</additional_attributes></element><element><id>Relation</id><coordinates><x>970</x><y>100</y><w>30</w><h>790</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;764</additional_attributes></element><element><id>UMLNote</id><coordinates><x>1070</x><y>130</y><w>220</w><h>70</h></coordinates><panel_attributes>the proxy restarts, or the
+machine it runs on drops
+off the network
+bg=#f8d0d0</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>170</x><y>210</y><w>220</w><h>130</h></coordinates><panel_attributes>"on network disconnect"
+fires. Reads keep working
+from the copy, writes are
+refused. lobby retries
+after 1 s, doubling up to
+30 s.
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>170</x><y>350</y><w>220</w><h>170</h></coordinates><panel_attributes>gone quietly, without
+closing the connection: six
+pings go unanswered (30 s),
+lobby drops the connection
+itself, and the next sync
+pulls everything, because
+writes sent into the
+silence may be lost.
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>470</x><y>520</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=-&gt;
+1 HELLO   last sequence number seen: 1041</panel_attributes><additional_attributes>10;20;510;20</additional_attributes></element><element><id>Relation</id><coordinates><x>470</x><y>576</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+2 WELCOME   resuming</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>470</x><y>652</y><w>530</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+3 DELTA 1042,  DELTA 1043   only what was
+missed, from the replay buffer</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>470</x><y>708</y><w>530</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+4 SYNCED</panel_attributes><additional_attributes>510;20;10;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>170</x><y>774</y><w>220</w><h>70</h></coordinates><panel_attributes>"on network sync" fires
+again. Rebuild anything
+this server owns here.
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>170</x><y>884</y><w>1120</w><h>50</h></coordinates><panel_attributes>Away longer than the replay buffer covers (10000 changes by default), after a silent proxy, after the proxy was restored from an older log,
+or after /sknet resync: a full snapshot instead, the same as a first start.
+bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

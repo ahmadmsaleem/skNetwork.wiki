@@ -1,0 +1,17 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>200</x><y>60</y><w>1090</w><h>54</h></coordinates><panel_attributes>send network message "hi" to network player "Notch"
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>260</x><y>130</y><w>140</w><h>30</h></coordinates><panel_attributes>survival</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>660</x><y>130</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>1060</x><y>130</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>320</x><y>160</y><w>30</w><h>440</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;418</additional_attributes></element><element><id>Relation</id><coordinates><x>720</x><y>160</y><w>30</w><h>440</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;418</additional_attributes></element><element><id>Relation</id><coordinates><x>1120</x><y>160</y><w>30</w><h>440</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;418</additional_attributes></element><element><id>Relation</id><coordinates><x>320</x><y>200</y><w>430</w><h>50</h></coordinates><panel_attributes>lt=-&gt;
+1 PLAYER_ACTION   message, for Notch, the text
+as JSON</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>610</x><y>266</y><w>240</w><h>30</h></coordinates><panel_attributes>looks Notch up: on lobby
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>720</x><y>302</y><w>430</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+2 PLAYER_DELIVERY   for Notch, the same JSON</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>1150</x><y>358</y><w>220</w><h>130</h></coordinates><panel_attributes>turns the JSON back into
+text with its own Paper and
+sends it to Notch. Colours,
+hover text and clicks
+survive, because the proxy
+never looked inside it.
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>780</x><y>508</y><w>300</w><h>50</h></coordinates><panel_attributes>nobody holds Notch: dropped. Nothing
+is queued and nothing is retried.
+bg=#f8d0d0</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>210</x><y>578</y><w>1090</w><h>70</h></coordinates><panel_attributes>"broadcast ... across the network" is one delivery to every server, and each one sends it to its own players and its console. "connect network player" is different: the proxy
+moves the player itself and no game server is involved. "execute command on network server" travels the same road as a message but the proxy refuses it unless remote-commands is
+on.
+bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

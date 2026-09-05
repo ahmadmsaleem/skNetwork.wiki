@@ -1,0 +1,24 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>20</x><y>20</y><w>1420</w><h>34</h></coordinates><panel_attributes>How every server knows who is where
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>260</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>660</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>1060</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>survival</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>320</x><y>100</y><w>20</w><h>630</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;620</additional_attributes></element><element><id>Relation</id><coordinates><x>720</x><y>100</y><w>20</w><h>630</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;620</additional_attributes></element><element><id>Relation</id><coordinates><x>1120</x><y>100</y><w>20</w><h>630</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;620</additional_attributes></element><element><id>UMLNote</id><coordinates><x>20</x><y>130</y><w>220</w><h>30</h></coordinates><panel_attributes>Notch joins lobby
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>320</x><y>190</y><w>420</w><h>50</h></coordinates><panel_attributes>lt=-&gt;
+1 SERVER_INFO   one tick later: name, motd,
+version,
+player limit, everyone online, the whitelist</panel_attributes><additional_attributes>10;30;410;30</additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>610</x><y>266</y><w>240</w><h>50</h></coordinates><panel_attributes>lobby: Notch
+survival: eult
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>320</x><y>332</y><w>420</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+2 NETWORK_STATE   the whole picture, to every
+server</panel_attributes><additional_attributes>410;30;10;30</additional_attributes></element><element><id>Relation</id><coordinates><x>720</x><y>332</y><w>420</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+2 NETWORK_STATE   the whole picture, to every
+server</panel_attributes><additional_attributes>10;30;410;30</additional_attributes></element><element><id>UMLNote</id><coordinates><x>1220</x><y>408</y><w>220</w><h>130</h></coordinates><panel_attributes>scripts read "all network
+players", "network server
+of Notch" and "network
+server lobby is online"
+from this copy. No message
+per read.
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>20</x><y>548</y><w>220</w><h>30</h></coordinates><panel_attributes>lobby crashes
+bg=#f8d0d0</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>610</x><y>588</y><w>240</w><h>30</h></coordinates><panel_attributes>survival: eult
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>720</x><y>634</y><w>420</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+3 NETWORK_STATE   lobby is gone, and Notch
+with it</panel_attributes><additional_attributes>10;30;410;30</additional_attributes></element><element><id>UMLNote</id><coordinates><x>20</x><y>740</y><w>1420</w><h>50</h></coordinates><panel_attributes>Every server reports itself once it has synced and one tick after each join or quit. Ten joins in one tick are one report. A server that loses the proxy clears its own copy, so
+nothing is listed until the next sync.
+bg=white</panel_attributes><additional_attributes></additional_attributes></element></diagram>

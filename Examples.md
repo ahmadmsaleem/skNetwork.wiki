@@ -81,6 +81,30 @@ servers, 20 purchases each, one balance of 30: 30 sold, 30 refused, balance 0.
 
 ## Who is online, across the whole network
 
+skNetwork keeps this list for you, so the short version is:
+
+```applescript
+command /netlist:
+	trigger:
+		send "&e-- Network --"
+		loop all network servers:
+			send "&f%loop-value% &7(%size of network players on loop-value%)&7: %network players on loop-value%"
+
+command /find <text>:
+	trigger:
+		set {_where} to network server of arg-1
+		if {_where} is set:
+			send "&a%arg-1% is on %{_where}%."
+		else:
+			send "&c%arg-1% is not online."
+```
+
+The proxy rebuilds that list from what each server reports, so a crash takes the
+server's players out of it by itself. See [Network players](Network-Players).
+
+The long version below keeps the list in a variable. It still works, and it shows the
+pattern for any per server list you keep yourself.
+
 ```applescript
 on network sync:
 	delete {?online::%network server name%::*}
@@ -242,6 +266,81 @@ always be refused.
 The comparison uses `{_last}`, not `"%{_last}%"`. Wrapping it in a string turns a number
 into text, and the proxy compares exactly, so text never matches a stored number.
 
+## A hub command
+
+Every server pushes the same file, and `/hub` moves the player to the lobby unless
+they're already there or it's down.
+
+```applescript
+command /hub:
+	trigger:
+		if network server "lobby" is not online:
+			send "&cThe lobby is down right now."
+			stop
+		if network server name is "lobby":
+			send "&eYou are already in the lobby."
+			stop
+		send "&7Sending you to the lobby..."
+		connect network player "%player%" to "lobby"
+```
+
+The two checks come first because `connect` does nothing when the target is missing,
+and a player would otherwise wait for a move that never comes.
+
+## Paying someone on another server
+
+The `/pay` from the economy example, with the receiver told wherever they are.
+
+```applescript
+command /pay <offline player> <number>:
+	trigger:
+		if arg-2 <= 0:
+			send "&cAmount must be positive."
+			stop
+		set {_where} to network server of "%arg-1%"
+		if {_where} is not set:
+			send "&c%arg-1% is not online anywhere."
+			stop
+
+		atomically remove arg-2 from {?eco::bal::%uuid of player%} without going below 0 and wait
+		if the atomic change was refused:
+			send "&cNot enough money: %the atomic error%"
+			stop
+		if the atomic change timed out:
+			send "&cThe network is slow. Check your balance before trying again."
+			stop
+
+		atomically add arg-2 to {?eco::bal::%uuid of arg-1%} and wait
+		if the atomic change succeeded:
+			send "&aSent $%arg-2% to %arg-1% on %{_where}%."
+			send network message "&a%player% sent you $%arg-2%. You now have $%the atomic result%." to network player "%arg-1%"
+		else:
+			atomically add arg-2 to {?eco::bal::%uuid of player%}
+			send "&cCould not send that. Your money was returned."
+```
+
+The receiver gets the message on whichever server they're standing on. If they logged
+off in the meantime, the money still arrived and only the message is lost.
+
+## A live scoreboard, on every server
+
+One server changes a score, every server sees it change, without polling.
+
+```applescript
+on network variable change of "score::*":
+	set {_team} to the last element of the changed variable split at "::"
+	broadcast "&6%{_team}% &7now has &f%the new value% &7points (was %the old value% ? 0)"
+
+command /score <text> <number>:
+	permission: skript.admin
+	trigger:
+		atomically add arg-2 to {?score::%arg-1%}
+```
+
+`the old value` is right even on the server that ran `/score`, because the proxy
+supplies it. Reading the variable yourself inside the event would already show the new
+number there.
+
 ## Telling players when the network is down
 
 ```applescript
@@ -321,6 +420,8 @@ works. Do it at a quiet time.
 
 ## See also
 
-- [Atomic changes](Atomic-Changes) for the full syntax reference.
-- [Sync and events](Sync-and-Events) for the startup rules.
+- [Syntax reference](Syntax-Reference) for every pattern on one page.
+- [Atomic changes](Atomic-Changes) for the atomic forms in full.
+- [Network players](Network-Players) for messaging, moving and looking players up.
+- [Sync and events](Sync-and-Events) for the startup rules and the events.
 - [Limitations](Limitations) for what won't work at all.

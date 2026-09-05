@@ -1,18 +1,26 @@
-<diagram program="umletino" version="15.1"><zoom_level>15</zoom_level><element><id>UMLNote</id><coordinates><x>116</x><y>11</y><w>1140</w><h>60</h></coordinates><panel_attributes>With skNetwork: the proxy does the check and the subtraction together
-bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>161</x><y>101</y><w>180</w><h>60</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>566</x><y>101</y><w>240</w><h>60</h></coordinates><panel_attributes>proxy
---
-{?coins}</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>1031</x><y>101</y><w>180</w><h>60</h></coordinates><panel_attributes>survival</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>581</x><y>191</y><w>210</w><h>45</h></coordinates><panel_attributes>= 100
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>236</x><y>161</y><w>45</w><h>705</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;445</additional_attributes></element><element><id>Relation</id><coordinates><x>671</x><y>236</y><w>45</w><h>630</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;395</additional_attributes></element><element><id>Relation</id><coordinates><x>1106</x><y>161</y><w>45</w><h>705</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;445</additional_attributes></element><element><id>Relation</id><coordinates><x>236</x><y>266</y><w>480</w><h>75</h></coordinates><panel_attributes>lt=-&gt;
-remove 100, floor 0</panel_attributes><additional_attributes>10;24;300;24</additional_attributes></element><element><id>Relation</id><coordinates><x>671</x><y>341</y><w>480</w><h>75</h></coordinates><panel_attributes>lt=-&gt;
-remove 100, floor 0</panel_attributes><additional_attributes>300;24;10;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>836</x><y>416</y><w>405</w><h>90</h></coordinates><panel_attributes>One writer thread.
-The second request waits
-for the first to finish.
-bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>581</x><y>446</y><w>210</w><h>45</h></coordinates><panel_attributes>= 0
-bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>236</x><y>521</y><w>480</w><h>75</h></coordinates><panel_attributes>lt=.&gt;
-ok, new value 0</panel_attributes><additional_attributes>300;24;10;24</additional_attributes></element><element><id>Relation</id><coordinates><x>671</x><y>596</y><w>480</w><h>75</h></coordinates><panel_attributes>lt=.&gt;
-refused: below floor</panel_attributes><additional_attributes>10;24;300;24</additional_attributes></element><element><id>UMLNote</id><coordinates><x>131</x><y>671</y><w>255</w><h>75</h></coordinates><panel_attributes>give the item
-bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>986</x><y>671</y><w>270</w><h>75</h></coordinates><panel_attributes>tell them
-they cannot afford it
-bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>296</x><y>851</y><w>780</w><h>90</h></coordinates><panel_attributes>Exactly one server wins. Tested with three servers, 20 buys each,
-one balance of 30: 30 sold, 30 refused, balance 0.
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLNote</id><coordinates><x>60</x><y>20</y><w>1420</w><h>34</h></coordinates><panel_attributes>atomically remove 100 from {?coins::notch} without going below 0: the proxy checks and subtracts in one step
+bg=white</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>300</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>lobby</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>700</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>proxy</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>1100</x><y>70</y><w>140</w><h>30</h></coordinates><panel_attributes>survival</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>360</x><y>100</y><w>30</w><h>720</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;692</additional_attributes></element><element><id>Relation</id><coordinates><x>760</x><y>100</y><w>30</w><h>720</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;692</additional_attributes></element><element><id>Relation</id><coordinates><x>1160</x><y>100</y><w>30</w><h>720</h></coordinates><panel_attributes>lt=.</panel_attributes><additional_attributes>10;10;10;692</additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>650</x><y>130</y><w>240</w><h>30</h></coordinates><panel_attributes>{?coins::notch} = 100
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>360</x><y>166</y><w>430</w><h>40</h></coordinates><panel_attributes>lt=-&gt;
+1 remove 100, floor 0</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>Relation</id><coordinates><x>760</x><y>242</y><w>430</w><h>50</h></coordinates><panel_attributes>lt=-&gt;
+2 remove 100, floor 0
+arrives a moment later</panel_attributes><additional_attributes>410;20;10;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>820</x><y>308</y><w>300</w><h>90</h></coordinates><panel_attributes>one writer thread: the two requests
+are handled one after the other, in
+the order they arrived. The second
+one waits.
+bg=#eeeeee</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLGeneric</id><coordinates><x>650</x><y>408</y><w>240</w><h>50</h></coordinates><panel_attributes>{?coins::notch} = 0
+request 1 applied
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>360</x><y>464</y><w>430</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+3 ok, new value 0</panel_attributes><additional_attributes>410;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>760</x><y>540</y><w>430</w><h>50</h></coordinates><panel_attributes>lt=.&gt;
+4 refused: taking 100 from 0 would go below
+the floor</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>Relation</id><coordinates><x>360</x><y>596</y><w>430</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+5 delta: {?coins::notch} = 0</panel_attributes><additional_attributes>410;20;10;20</additional_attributes></element><element><id>Relation</id><coordinates><x>760</x><y>596</y><w>430</w><h>40</h></coordinates><panel_attributes>lt=.&gt;
+5 delta: {?coins::notch} = 0</panel_attributes><additional_attributes>10;20;410;20</additional_attributes></element><element><id>UMLNote</id><coordinates><x>60</x><y>662</y><w>220</w><h>70</h></coordinates><panel_attributes>the atomic change succeeded
+the atomic result is 0
+give the item
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>1260</x><y>662</y><w>220</w><h>110</h></coordinates><panel_attributes>the atomic change was
+refused
+the atomic error says why
+tell them they cannot
+afford it
+bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>60</x><y>812</y><w>1420</w><h>30</h></coordinates><panel_attributes>Exactly one server wins, whatever the timing. Tested with three servers buying 20 times each from one balance of 30: 30 sold, 30 refused, balance 0.
 bg=#B0DD4A</panel_attributes><additional_attributes></additional_attributes></element></diagram>
