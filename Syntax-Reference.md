@@ -7,7 +7,7 @@ Any variable whose name starts with the prefix, `?` by default, is a network var
 There is no syntax to learn. See [Network variables](Network-Variables).
 
 ```applescript
-set {?coins::%uuid of player%} to 100
+set {?coins::%player%} to 100
 delete {?online::lobby::*}
 ```
 

@@ -46,14 +46,14 @@ milliseconds on one machine, never instant.
 So this shows the old number:
 
 ```applescript
-atomically add 50 to {?coins::%uuid of player%}
-send "You now have %{?coins::%uuid of player%}% coins"
+atomically add 50 to {?coins::%player%}
+send "You now have %{?coins::%player%}% coins"
 ```
 
 Use `and wait` and read the proxy's answer instead:
 
 ```applescript
-atomically add 50 to {?coins::%uuid of player%} and wait
+atomically add 50 to {?coins::%player%} and wait
 send "You now have %the atomic result% coins"
 ```
 
@@ -63,8 +63,8 @@ This is the most common mistake, and the reason skNetwork exists.
 
 ```applescript
 # WRONG
-if {?coins::%uuid of player%} >= 100:
-	remove 100 from {?coins::%uuid of player%}
+if {?coins::%player%} >= 100:
+	remove 100 from {?coins::%player%}
 ```
 
 If two servers run this at the same moment, both read 100, both think there's enough,
@@ -242,7 +242,7 @@ network down, not just its own server.
 # bad: one message per player per tick
 every tick:
 	loop all players:
-		set {?last::%uuid of loop-player%} to now
+		set {?last::%loop-player%} to now
 ```
 
 Deleting a large list is the slowest single thing you can do. The proxy has to check

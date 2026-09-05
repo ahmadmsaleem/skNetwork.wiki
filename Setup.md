@@ -197,7 +197,7 @@ Put this on one server:
 ```applescript
 command /setcoins <number>:
 	trigger:
-		set {?coins::%uuid of player%} to arg-1
+		set {?coins::%player%} to arg-1
 		send "Set to %arg-1%"
 ```
 
@@ -206,7 +206,7 @@ And this on another:
 ```applescript
 command /getcoins:
 	trigger:
-		send "You have %{?coins::%uuid of player%} ? 0% coins"
+		send "You have %{?coins::%player%} ? 0% coins"
 ```
 
 Run `/setcoins 100` on the first server, move to the other, and run `/getcoins`. It says

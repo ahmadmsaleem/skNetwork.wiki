@@ -1,7 +1,7 @@
 A network variable is a normal Skript variable with a `?` in front of the name.
 
 ```applescript
-set {?coins::%uuid of player%} to 100
+set {?coins::%player%} to 100
 ```
 
 That value now exists on every server. Any server can read it or change it.
@@ -9,8 +9,8 @@ That value now exists on every server. Any server can read it or change it.
 Variables without the `?` stay on the server they were written on.
 
 ```applescript
-set {coins::%uuid of player%} to 100   # only this server
-set {?coins::%uuid of player%} to 100  # the whole network
+set {coins::%player%} to 100   # only this server
+set {?coins::%player%} to 100  # the whole network
 ```
 
 ## Reading is free
@@ -18,7 +18,7 @@ set {?coins::%uuid of player%} to 100  # the whole network
 Your server answers reads from its own copy in memory. Nothing goes over the network.
 
 ```applescript
-send "You have %{?coins::%uuid of player%}% coins"
+send "You have %{?coins::%player%}% coins"
 ```
 
 It's as fast as a normal variable. Use it in a loop, in `on damage`, anywhere.
@@ -29,7 +29,7 @@ Your server sends the change to the proxy. The proxy stores it and tells every o
 server.
 
 ```applescript
-set {?rank::%uuid of player%} to "vip"
+set {?rank::%player%} to "vip"
 ```
 
 Every write is one message. A script that writes every tick for every player will slow
@@ -63,7 +63,7 @@ there. Every other server is fine. See
 ## Checking if something is set
 
 ```applescript
-if {?coins::%uuid of player%} is not set:
+if {?coins::%player%} is not set:
 	send "No account yet."
 ```
 
@@ -73,7 +73,7 @@ everyone. Read [Sync and events](Sync-and-Events) first.
 A default value is usually simpler:
 
 ```applescript
-send "You have %{?coins::%uuid of player%} ? 0% coins"
+send "You have %{?coins::%player%} ? 0% coins"
 ```
 
 ## Lists
@@ -123,7 +123,7 @@ A name ending in `::*` can only be deleted. Add entries one by one instead.
 ## Deleting a single variable
 
 ```applescript
-delete {?coins::%uuid of player%}
+delete {?coins::%player%}
 ```
 
 The variable disappears everywhere.
@@ -133,8 +133,8 @@ The variable disappears everywhere.
 Use `::` to group related values, same as normal Skript.
 
 ```applescript
-{?eco::bal::%uuid of player%}
-{?eco::joins::%uuid of player%}
+{?eco::bal::%player%}
+{?eco::joins::%player%}
 {?online::lobby::*}
 ```
 
@@ -171,8 +171,8 @@ different prefixes still share the same data.
 
 ```applescript
 # WRONG on a network
-if {?coins::%uuid of player%} >= 100:
-	remove 100 from {?coins::%uuid of player%}
+if {?coins::%player%} >= 100:
+	remove 100 from {?coins::%player%}
 ```
 
 If two servers run this at the same moment, both read the old number and both
@@ -181,7 +181,7 @@ subtract. One subtraction is lost and the balance can go below zero.
 Use [Atomic changes](Atomic-Changes) for anything you count:
 
 ```applescript
-atomically remove 100 from {?coins::%uuid of player%} without going below 0 and wait
+atomically remove 100 from {?coins::%player%} without going below 0 and wait
 if the atomic change succeeded:
 	give player a diamond
 ```

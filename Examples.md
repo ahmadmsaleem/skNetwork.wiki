@@ -13,13 +13,13 @@ network, whichever server sees them first.
 on join:
 	if network is not synced:
 		stop
-	atomically set {?eco::bal::%uuid of player%} to 500 if it is not set
-	atomically add 1 to {?eco::joins::%uuid of player%}
+	atomically set {?eco::bal::%player%} to 500 if it is not set
+	atomically add 1 to {?eco::joins::%player%}
 
 command /bal [<offline player>]:
 	trigger:
 		set {_target} to arg-1 ? player
-		send "&e%{_target}%&7: &a$%{?eco::bal::%uuid of {_target}%} ? 0%"
+		send "&e%{_target}%&7: &a$%{?eco::bal::%{_target}%} ? 0%"
 
 command /pay <offline player> <number>:
 	trigger:
@@ -30,7 +30,7 @@ command /pay <offline player> <number>:
 			send "&cYou cannot pay yourself."
 			stop
 
-		atomically remove arg-2 from {?eco::bal::%uuid of player%} without going below 0 and wait
+		atomically remove arg-2 from {?eco::bal::%player%} without going below 0 and wait
 		if the atomic change was refused:
 			send "&cNot enough money: %the atomic error%"
 			stop
@@ -38,12 +38,12 @@ command /pay <offline player> <number>:
 			send "&cThe network is slow. Check your balance before trying again."
 			stop
 
-		atomically add arg-2 to {?eco::bal::%uuid of arg-1%} and wait
+		atomically add arg-2 to {?eco::bal::%arg-1%} and wait
 		if the atomic change succeeded:
-			send "&aSent $%arg-2% to %arg-1%. You have $%{?eco::bal::%uuid of player%}% left."
+			send "&aSent $%arg-2% to %arg-1%. You have $%{?eco::bal::%player%}% left."
 		else:
 			# put it back, the other half did not go through
-			atomically add arg-2 to {?eco::bal::%uuid of player%}
+			atomically add arg-2 to {?eco::bal::%player%}
 			send "&cCould not send that. Your money was returned."
 ```
 
@@ -66,7 +66,7 @@ command /buy <text>:
 			send "&cNo such item."
 			stop
 
-		atomically remove {_price} from {?eco::bal::%uuid of player%} without going below 0 and wait
+		atomically remove {_price} from {?eco::bal::%player%} without going below 0 and wait
 		if the atomic change succeeded:
 			give player 1 of arg-1 parsed as item type
 			send "&aBought %arg-1% for $%{_price}%. Balance: $%the atomic result%"
@@ -148,22 +148,22 @@ running.
 
 ```applescript
 on join:
-	set {?stats::server::%uuid of player%} to network server name
-	set {?stats::seen::%uuid of player%} to now
+	set {?stats::server::%player%} to network server name
+	set {?stats::seen::%player%} to now
 
 on quit:
-	set {?stats::seen::%uuid of player%} to now
+	set {?stats::seen::%player%} to now
 
 on death of player:
-	atomically add 1 to {?stats::deaths::%uuid of victim%}
+	atomically add 1 to {?stats::deaths::%victim%}
 	if attacker is a player:
-		atomically add 1 to {?stats::kills::%uuid of attacker%}
-		atomically add 50 to {?eco::bal::%uuid of attacker%}
+		atomically add 1 to {?stats::kills::%attacker%}
+		atomically add 50 to {?eco::bal::%attacker%}
 
 command /stats [<offline player>]:
 	trigger:
 		set {_t} to arg-1 ? player
-		set {_u} to uuid of {_t}
+		set {_u} to {_t}
 		send "&e%{_t}%"
 		send "&7kills &f%{?stats::kills::%{_u}%} ? 0%&7  deaths &f%{?stats::deaths::%{_u}%} ? 0%"
 		send "&7last on &f%{?stats::server::%{_u}%} ? "unknown"%&7 at &f%{?stats::seen::%{_u}%} ? "never"%"
@@ -179,20 +179,20 @@ command /daily:
 	trigger:
 		set {_today} to now formatted as "yyyy-MM-dd"
 
-		atomically set {?daily::%uuid of player%} to {_today} if it is not set and wait
+		atomically set {?daily::%player%} to {_today} if it is not set and wait
 		if the atomic change succeeded:
-			atomically add 100 to {?eco::bal::%uuid of player%} and wait
+			atomically add 100 to {?eco::bal::%player%} and wait
 			send "&aFirst daily reward. +$100, balance $%the atomic result%"
 			stop
 
-		set {_last} to {?daily::%uuid of player%}
+		set {_last} to {?daily::%player%}
 		if {_last} is {_today}:
 			send "&7You already claimed today. Come back tomorrow."
 			stop
 
-		atomically set {?daily::%uuid of player%} to {_today} if it is "%{_last}%" and wait
+		atomically set {?daily::%player%} to {_today} if it is "%{_last}%" and wait
 		if the atomic change succeeded:
-			atomically add 100 to {?eco::bal::%uuid of player%} and wait
+			atomically add 100 to {?eco::bal::%player%} and wait
 			send "&aDaily reward. +$100, balance $%the atomic result%"
 		else:
 			send "&eSomeone claimed that on another server a moment ago."
@@ -232,11 +232,11 @@ command /release <text>:
 command /kit:
 	trigger:
 		set {_now} to unix timestamp of now
-		set {_last} to {?cooldown::kit::%uuid of player%}
+		set {_last} to {?cooldown::kit::%player%}
 
 		# first time ever: the variable does not exist, so use the "not set" form
 		if {_last} is not set:
-			atomically set {?cooldown::kit::%uuid of player%} to {_now} if it is not set and wait
+			atomically set {?cooldown::kit::%player%} to {_now} if it is not set and wait
 			if the atomic change succeeded:
 				give player 1 diamond sword
 				send "&aHere is your kit."
@@ -249,7 +249,7 @@ command /kit:
 			send "&cWait %{_left}% more seconds. Switching servers will not help."
 			stop
 
-		atomically set {?cooldown::kit::%uuid of player%} to {_now} if it is {_last} and wait
+		atomically set {?cooldown::kit::%player%} to {_now} if it is {_last} and wait
 		if the atomic change succeeded:
 			give player 1 diamond sword
 			send "&aHere is your kit."
@@ -302,7 +302,7 @@ command /pay <offline player> <number>:
 			send "&c%arg-1% is not online anywhere."
 			stop
 
-		atomically remove arg-2 from {?eco::bal::%uuid of player%} without going below 0 and wait
+		atomically remove arg-2 from {?eco::bal::%player%} without going below 0 and wait
 		if the atomic change was refused:
 			send "&cNot enough money: %the atomic error%"
 			stop
@@ -310,12 +310,12 @@ command /pay <offline player> <number>:
 			send "&cThe network is slow. Check your balance before trying again."
 			stop
 
-		atomically add arg-2 to {?eco::bal::%uuid of arg-1%} and wait
+		atomically add arg-2 to {?eco::bal::%arg-1%} and wait
 		if the atomic change succeeded:
 			send "&aSent $%arg-2% to %arg-1% on %{_where}%."
 			send network message "&a%player% sent you $%arg-2%. You now have $%the atomic result%." to network player "%arg-1%"
 		else:
-			atomically add arg-2 to {?eco::bal::%uuid of player%}
+			atomically add arg-2 to {?eco::bal::%player%}
 			send "&cCould not send that. Your money was returned."
 ```
 
@@ -368,13 +368,13 @@ on join:
 		send "&eThe network is still starting up. Some things may not work yet."
 		stop
 
-	atomically set {?eco::bal::%uuid of player%} to 500 if it is not set
-	atomically add 1 to {?eco::joins::%uuid of player%}
-	set {?stats::server::%uuid of player%} to network server name
+	atomically set {?eco::bal::%player%} to 500 if it is not set
+	atomically add 1 to {?eco::joins::%player%}
+	set {?stats::server::%player%} to network server name
 	add player's name to {?online::%network server name%::*}
 
 	wait 1 tick
-	send "&aWelcome back. Balance: $%{?eco::bal::%uuid of player%} ? 500%"
+	send "&aWelcome back. Balance: $%{?eco::bal::%player%} ? 500%"
 ```
 
 The guard at the top isn't optional. Before the first sync every `is not set` check says
@@ -384,8 +384,8 @@ yes, so without it this hands a fresh 500 to a player who already has money.
 
 ```applescript
 # reading then writing, on a network
-if {?coins::%uuid of player%} >= 100:
-	remove 100 from {?coins::%uuid of player%}
+if {?coins::%player%} >= 100:
+	remove 100 from {?coins::%player%}
 ```
 
 Both servers read the old value and both subtract. Use `atomically remove ... without
@@ -395,7 +395,7 @@ going below 0`.
 # writing every tick for every player
 every tick:
 	loop all players:
-		set {?pos::%uuid of loop-player%} to location of loop-player
+		set {?pos::%loop-player%} to location of loop-player
 ```
 
 Every one of those is a message to the proxy. This slows the whole network down. Write on
@@ -403,8 +403,8 @@ a real event instead, or every few seconds at most.
 
 ```applescript
 # reading a value you just changed
-atomically add 50 to {?coins::%uuid of player%}
-send "You have %{?coins::%uuid of player%}%"
+atomically add 50 to {?coins::%player%}
+send "You have %{?coins::%player%}%"
 ```
 
 The second line usually prints the old number. Add `and wait` and use

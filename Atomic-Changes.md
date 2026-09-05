@@ -7,8 +7,8 @@ A player has 100 coins and buys something on two servers at the same moment:
 
 ```applescript
 # WRONG
-if {?coins::%uuid of player%} >= 100:
-	remove 100 from {?coins::%uuid of player%}
+if {?coins::%player%} >= 100:
+	remove 100 from {?coins::%player%}
 	give player a diamond
 ```
 
@@ -21,7 +21,7 @@ Let the proxy do the check and the subtraction together:
 
 ```applescript
 # RIGHT
-atomically remove 100 from {?coins::%uuid of player%} without going below 0 and wait
+atomically remove 100 from {?coins::%player%} without going below 0 and wait
 if the atomic change succeeded:
 	give player a diamond
 else:
@@ -45,8 +45,8 @@ All of them take `and wait` at the end.
 ### Add and remove
 
 ```applescript
-atomically add 50 to {?coins::%uuid of player%}
-atomically remove 10 from {?coins::%uuid of player%}
+atomically add 50 to {?coins::%player%}
+atomically remove 10 from {?coins::%player%}
 ```
 
 Numbers only. If the variable holds text, the proxy refuses:
@@ -61,7 +61,7 @@ starts rounding.
 A plain `remove` has no floor. It goes past zero without complaining:
 
 ```applescript
-atomically remove 500 from {?coins::%uuid of player%}
+atomically remove 500 from {?coins::%player%}
 # balance is now -400
 ```
 
@@ -70,7 +70,7 @@ atomically remove 500 from {?coins::%uuid of player%}
 ### Spending safely
 
 ```applescript
-atomically remove 250 from {?coins::%uuid of player%} without going below 0 and wait
+atomically remove 250 from {?coins::%player%} without going below 0 and wait
 ```
 
 The proxy works out the answer first. If it would land below the floor, it refuses and
@@ -86,7 +86,7 @@ succeeds and leaves 0.
 The floor doesn't have to be 0:
 
 ```applescript
-atomically remove 25 from {?fuel::%uuid of player%} without going below -100 and wait
+atomically remove 25 from {?fuel::%player%} without going below -100 and wait
 ```
 
 Use this form for anything a player spends.
@@ -94,7 +94,7 @@ Use this form for anything a player spends.
 ### Set only if empty
 
 ```applescript
-atomically set {?coins::%uuid of player%} to 500 if it is not set and wait
+atomically set {?coins::%player%} to 500 if it is not set and wait
 ```
 
 This gives a starting balance once for the whole network, whichever server sees the
@@ -109,7 +109,7 @@ Works with any type, not just numbers.
 ### Set only if it equals something
 
 ```applescript
-atomically set {?rank::%uuid of player%} to "vip" if it is "default" and wait
+atomically set {?rank::%player%} to "vip" if it is "default" and wait
 ```
 
 The proxy changes the value only if it's exactly what you said. Otherwise:
@@ -124,11 +124,11 @@ Two things trip people up here.
 the first time, then switch:
 
 ```applescript
-set {_last} to {?cooldown::%uuid of player%}
+set {_last} to {?cooldown::%player%}
 if {_last} is not set:
-	atomically set {?cooldown::%uuid of player%} to {_now} if it is not set and wait
+	atomically set {?cooldown::%player%} to {_now} if it is not set and wait
 else:
-	atomically set {?cooldown::%uuid of player%} to {_now} if it is {_last} and wait
+	atomically set {?cooldown::%player%} to {_now} if it is {_last} and wait
 ```
 
 **The value you compare has to be the same type as the stored one.** The proxy compares
@@ -160,7 +160,7 @@ what happened.
 With `and wait`, your trigger pauses until the proxy answers.
 
 ```applescript
-atomically add 50 to {?coins::%uuid of player%} and wait
+atomically add 50 to {?coins::%player%} and wait
 send "You now have %the atomic result% coins."
 ```
 
@@ -170,8 +170,8 @@ the new total. It's correct before the new value even reaches your server's copy
 Without `and wait`, this prints the old number:
 
 ```applescript
-atomically add 50 to {?coins::%uuid of player%}
-send "You have %{?coins::%uuid of player%}%"   # probably still the old value
+atomically add 50 to {?coins::%player%}
+send "You have %{?coins::%player%}%"   # probably still the old value
 ```
 
 ### Three answers, not two
@@ -188,7 +188,7 @@ Only a refusal proves nothing happened. On a timeout you don't know, so never gi
 reward and never tell the player they weren't charged.
 
 ```applescript
-atomically remove 100 from {?coins::%uuid of player%} without going below 0 and wait
+atomically remove 100 from {?coins::%player%} without going below 0 and wait
 if the atomic change succeeded:
 	give player a diamond
 	send "Bought. You have %the atomic result% left."
@@ -236,7 +236,7 @@ Local variables survive the wait, and a loop keeps its place:
 ```applescript
 set {_total} to 0
 loop 3 times:
-	atomically add 10 to {?score::%uuid of player%} and wait
+	atomically add 10 to {?score::%player%} and wait
 	set {_total} to the atomic result
 send "Total is %{_total}%"   # 30
 ```

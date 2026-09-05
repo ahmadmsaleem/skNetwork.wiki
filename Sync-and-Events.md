@@ -12,8 +12,8 @@ Empty isn't the same as "the network has nothing". During that gap this says yes
 for players who already have data:
 
 ```applescript
-if {?coins::%uuid of player%} is not set:
-	set {?coins::%uuid of player%} to 500   # about to wipe a real balance
+if {?coins::%player%} is not set:
+	set {?coins::%player%} to 500   # about to wipe a real balance
 ```
 
 So skNetwork refuses every write until the first sync finishes. Refused writes are
@@ -47,7 +47,7 @@ on join:
 	if network is not synced:
 		kick player due to "The network is still starting. Try again in a moment."
 		stop
-	atomically set {?coins::%uuid of player%} to 500 if it is not set
+	atomically set {?coins::%player%} to 500 if it is not set
 ```
 
 It also tells you whether the proxy is reachable right now:
@@ -192,7 +192,7 @@ This is what lets one script go to every server and still behave differently on 
 ```applescript
 on join:
 	add player's name to {?online::%network server name%::*}
-	set {?stats::server::%uuid of player%} to network server name
+	set {?stats::server::%player%} to network server name
 
 on quit:
 	remove player's name from {?online::%network server name%::*}
@@ -222,9 +222,9 @@ player first:
 on join:
 	if network is not synced:
 		stop
-	atomically set {?eco::bal::%uuid of player%} to 500 if it is not set
-	atomically add 1 to {?eco::joins::%uuid of player%}
-	set {?stats::server::%uuid of player%} to network server name
+	atomically set {?eco::bal::%player%} to 500 if it is not set
+	atomically add 1 to {?eco::joins::%player%}
+	set {?stats::server::%player%} to network server name
 ```
 
 The `if it is not set` form means it doesn't matter that this runs on three servers.
