@@ -284,18 +284,6 @@ console commands on every server too. That is why it is off by default. Leave it
 unless every person who can write a script on any server is someone you would give
 console on all of them.
 
-## Cracked servers and offline mode
-
-skNetwork never checks who a player is. It works the same with `online-mode=false`,
-and was tested that way.
-
-Two things follow from that. Player features match by name, so a message to `"Notch"`
-reaches whoever currently holds that name, and on a cracked network that is not
-guaranteed to be the same person every time. And variables keyed by UUID only line up
-across servers if every server derives the same UUID, which is the case when the proxy
-forwards player data (`ip_forward` on BungeeCord, `player-info-forwarding-mode` on
-Velocity) and not when each server makes up its own offline UUID.
-
 ## Things skNetwork does not do
 
 - queue a message for a player who is offline

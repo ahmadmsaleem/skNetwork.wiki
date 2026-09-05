@@ -145,8 +145,6 @@ at once:
 /sknetproxy dump eco::bal::*
 ```
 
-Use a player's UUID, not their name. Names change, UUIDs don't.
-
 Names are not case sensitive. `{?Coins::Notch}` and `{?coins::notch}` are the same
 variable, and both show up as `coins::notch` in `/sknetproxy dump`.
 
