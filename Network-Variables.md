@@ -148,6 +148,33 @@ at once:
 Names are not case sensitive. `{?Coins::Notch}` and `{?coins::notch}` are the same
 variable, and both show up as `coins::notch` in `/sknetproxy dump`.
 
+### `%player%` is the player's UUID
+
+Skript's `use player UUIDs in variable names` is on by default, and network variables
+follow it exactly like normal ones. `%player%` inside a name becomes the player's UUID,
+so `{?coins::%player%}` is stored as `coins::e5240337-a4a2-39dd-8ed9-e5ce729a8522`.
+
+```applescript
+set {?coins::%player%} to 100
+
+send "%{?coins::%uuid of player%}%"   # 100, it's the same variable
+send "%{?coins::%name of player%}%"   # not set, the name isn't the key
+```
+
+That holds on every path: plain writes, `atomically ...`, deletes, the change event,
+and what the proxy stores and shows in `/sknetproxy dump`. `%player%` and
+`%uuid of player%` are interchangeable, so pick one and stay with it.
+
+Two things follow from the key being a UUID. `/sknetproxy dump coins::*` lists UUIDs,
+not names, so looking a player up means knowing their UUID. And if you ever turn that
+Skript setting off, old variables keep their old names: Skript doesn't rename them, and
+neither does skNetwork.
+
+Whichever way you set it, set it the same on every server. A backend that disagrees
+writes to different names than the rest of the network and silently stops sharing
+per-player values. See
+[Setup](Setup#two-settings-that-must-match-on-every-server).
+
 ## Changing the prefix
 
 `?` is the default. Change it in `plugins/skNetwork/config.yml`:

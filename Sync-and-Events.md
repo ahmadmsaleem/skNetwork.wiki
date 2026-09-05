@@ -148,6 +148,20 @@ comes back, so a local read would already show the new number.
 Names are lowercased, both the one you write after `of` and the one in
 `the changed variable`, because Skript treats variable names that way.
 
+The name after `of` is the stored key, not a variable name, so nothing in it is filled
+in. A `%player%` written there is never replaced with a player, so the script loads
+without an error and the event then never fires. Match the branch with `*` and read
+`the changed variable` instead:
+
+```applescript
+# WRONG, this loads and then never fires
+on network variable change of "coins::%player%":
+
+# RIGHT
+on network variable change of "coins::*":
+	set {_uuid} to the last element of the changed variable split at "::"
+```
+
 ![Sequence diagram: lobby sets coins::notch to 150 and sends MUTATE, the proxy records 100 becoming 150 and sends a DELTA carrying both values to lobby and survival, and the event fires on both with new value 150 and old value 100.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/variable-change.png?v=2)
 
 Nothing fires while a snapshot is arriving, so a server joining doesn't replay the

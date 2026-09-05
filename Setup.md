@@ -133,6 +133,42 @@ On a brand new server, Skript hasn't created `config.sk` yet when skNetwork star
 writes the block after startup instead and tells you in the console. Restart the server
 once and it works from then on.
 
+### Two settings that must match on every server
+
+Further up the same `config.sk` are two settings that decide what a variable name
+*becomes*:
+
+```yaml
+use player UUIDs in variable names: true
+case-insensitive variables: true
+```
+
+Both are Skript's defaults, so a network built from one server template already agrees
+with itself. Leave them alone and there is nothing to do here.
+
+They matter because Skript works the name out before skNetwork sees it, and each server
+does that on its own. If one backend disagrees with the others, that backend quietly
+writes to different names than everyone else:
+
+| The script line | Server with the default | Server with it off |
+|---|---|---|
+| `{?coins::%player%}` | `coins::e5240337-a4a2-…` | `coins::Notch` |
+| `{?Coins::Notch}` | `coins::notch` | `Coins::Notch` |
+
+Nothing errors. Both servers run, both stay synced, and both read and write happily.
+They just stop reading each other's per-player values, so a balance can be 500 on one
+server and unset on the next, and the proxy ends up holding the same player twice under
+two names. `/sknetproxy dump coins::*` is where you would see it.
+
+Watch for this when you add a server months later, or build one from a different
+template. Skript only fills in settings that are missing from an existing `config.sk`
+and never rewrites one that is already there, so a backend set up under an older Skript
+can keep an old value indefinitely without anyone touching it.
+
+Changing a setting to fix a server does not repair the data. Skript never renames
+existing variables and neither does skNetwork, so anything already written under the old
+names stays there.
+
 ### Doing it by hand
 
 Set `force-skript-config: false` to manage the block yourself. Open
