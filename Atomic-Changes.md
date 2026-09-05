@@ -15,7 +15,7 @@ if {?coins::%uuid of player%} >= 100:
 Both servers read 100. Both think there's enough. Both subtract 100. The player gets
 two diamonds and pays for one.
 
-![Sequence diagram: lobby and survival both read a balance of 100, both decide they can afford it, and both write 0. One subtraction is lost.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/lost-update.png)
+![Sequence diagram: lobby and survival both read a balance of 100, both decide they can afford it, and both write 0. One subtraction is lost.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/lost-update.png?v=2)
 
 Let the proxy do the check and the subtraction together:
 
@@ -28,7 +28,7 @@ else:
 	send "Not enough coins."
 ```
 
-![Sequence diagram: both servers send remove 100 floor 0 to the proxy. The proxy applies the first and refuses the second, so exactly one server wins.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/atomic.png)
+![Sequence diagram: both servers send remove 100 floor 0 to the proxy. The proxy applies the first and refuses the second, so exactly one server wins.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/atomic.png?v=2)
 
 ## The five forms
 

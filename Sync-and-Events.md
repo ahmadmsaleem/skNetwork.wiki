@@ -26,7 +26,7 @@ refused a write to {?coins::abc}: not synced with the proxy (SYNCING).
 
 Reads still work. They just answer from an empty copy.
 
-![Sequence diagram: lobby sends HELLO, the proxy replies WELCOME, SNAPSHOT chunks, then SYNCED. Only after SYNCED are writes accepted and on network sync fires.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/first-sync.png)
+![Sequence diagram: lobby sends HELLO, the proxy replies WELCOME, SNAPSHOT chunks, then SYNCED. Only after SYNCED are writes accepted and on network sync fires.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/first-sync.png?v=2)
 
 ## network is synced
 
@@ -100,7 +100,7 @@ reconnects.
 
 Reconnecting is automatic. The wait starts at 1 second and doubles up to 30 seconds.
 
-![Sequence diagram: after losing the proxy, lobby sends HELLO with the last sequence number it saw, the proxy answers WELCOME resuming, replays only the missed DELTAs, then SYNCED, and on network sync fires again.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/reconnect.png)
+![Sequence diagram: after losing the proxy, lobby sends HELLO with the last sequence number it saw, the proxy answers WELCOME resuming, replays only the missed DELTAs, then SYNCED, and on network sync fires again.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/reconnect.png?v=2)
 
 A proxy that goes quiet without closing the connection is noticed after six unanswered
 pings, half a minute. The server drops the connection itself and the next sync pulls
@@ -148,7 +148,7 @@ comes back, so a local read would already show the new number.
 Names are lowercased, both the one you write after `of` and the one in
 `the changed variable`, because Skript treats variable names that way.
 
-![Sequence diagram: lobby sets coins::notch to 150 and sends MUTATE, the proxy records 100 becoming 150 and sends a DELTA carrying both values to lobby and survival, and the event fires on both with new value 150 and old value 100.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/variable-change.png)
+![Sequence diagram: lobby sets coins::notch to 150 and sends MUTATE, the proxy records 100 becoming 150 and sends a DELTA carrying both values to lobby and survival, and the event fires on both with new value 150 and old value 100.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/variable-change.png?v=2)
 
 Nothing fires while a snapshot is arriving, so a server joining doesn't replay the
 whole map as changes. A reconnect that only catches up on what it missed is quiet in

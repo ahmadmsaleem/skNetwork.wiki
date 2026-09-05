@@ -45,7 +45,7 @@ value and tells every server. That's why two servers can't lose each other's cha
 
 Variables starting with `?` are network variables. Everything else stays local.
 
-![The proxy holds every network variable. Each game server keeps a copy in memory. Writes travel to the proxy, deltas come back to every server.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/architecture.png)
+![The proxy holds every network variable. Each game server keeps a copy in memory. Writes travel to the proxy, deltas come back to every server.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/architecture.png?v=2)
 
 ## Step 1: install on the proxy
 

@@ -121,7 +121,7 @@ the copy on the proxy and push again.
 4. The server writes them to a staging folder first.
 5. Once every file has arrived, it swaps them into place and reloads.
 
-![Sequence diagram: the proxy sends a MANIFEST of files and hashes, lobby FETCHes only what changed, the proxy sends each FILE, and lobby returns a LOAD_RESULT.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/script-push.png)
+![Sequence diagram: the proxy sends a MANIFEST of files and hashes, lobby FETCHes only what changed, the proxy sends each FILE, and lobby returns a LOAD_RESULT.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/script-push.png?v=2)
 
 If the connection drops halfway, the staging folder is thrown away and nothing on the
 server has changed. Each file's hash is checked when it arrives, and a file that doesn't

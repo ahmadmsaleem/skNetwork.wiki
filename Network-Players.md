@@ -22,7 +22,7 @@ so a crash takes its players out of the list instead of leaving them there.
 Reads answer from your server's own copy. Nothing goes over the network when a script
 asks.
 
-![Sequence diagram: Notch joins lobby, lobby sends SERVER_INFO a tick later, the proxy sends NETWORK_STATE to every server, and when lobby crashes the proxy sends a NETWORK_STATE without it.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/network-state.png)
+![Sequence diagram: Notch joins lobby, lobby sends SERVER_INFO a tick later, the proxy sends NETWORK_STATE to every server, and when lobby crashes the proxy sends a NETWORK_STATE without it.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/network-state.png?v=2)
 
 ## Which servers are up
 
@@ -124,7 +124,7 @@ made with Skript's text syntax all survive the trip.
 
 A player nobody is holding is skipped. Nothing waits for them to come online.
 
-![Sequence diagram: survival sends PLAYER_ACTION with the message as JSON, the proxy looks up which server holds Notch and sends PLAYER_DELIVERY to lobby, which renders it. A player nobody holds is dropped.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/network-message.png)
+![Sequence diagram: survival sends PLAYER_ACTION with the message as JSON, the proxy looks up which server holds Notch and sends PLAYER_DELIVERY to lobby, which renders it. A player nobody holds is dropped.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/network-message.png?v=2)
 
 ```applescript
 broadcast "&e%player% just won the event!" across the network

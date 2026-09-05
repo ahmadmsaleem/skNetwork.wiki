@@ -21,7 +21,7 @@ send network message "&aYou were paid $50." to network player "Notch"
 connect network player "%player%" to "survival"
 ```
 
-![The proxy holds every network variable. Each game server keeps a copy in memory. Writes travel to the proxy, deltas come back to every server.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/architecture.png)
+![The proxy holds every network variable. Each game server keeps a copy in memory. Writes travel to the proxy, deltas come back to every server.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/architecture.png?v=2)
 
 ## Start here
 
