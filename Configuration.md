@@ -108,6 +108,8 @@ scripts:
 players: true
 remote-commands: false
 
+use player UUIDs in variable names: true
+
 debug: false
 ```
 
@@ -140,15 +142,23 @@ Set it to `none` to keep nothing. Every restart then starts empty and all networ
 variables are lost. Testing only.
 
 The format is the same shape as Skript's own `variables.csv`, with a sequence number in
-front:
+front. The file opens with a notice telling you not to edit it by hand:
 
 ```
+# === skNetwork's network variable storage ===
+# Please do not modify this file manually!
+...
 # skNetwork v2 seq=1044
 1041, coins::a1b2c3, long, 0000000000000064, 100
 1043, gone, , ,
 ```
 
 The last line is a delete.
+
+That is not decoration. The proxy holds the file open and rewrites it whole when it
+compacts, so an edit made while the proxy is running is overwritten without ever being
+read. Stop the proxy first. The `seq=` number is where sequence numbers resume after a
+restart; lower it and the proxy reissues numbers the log has already used.
 
 ### flush-interval
 
@@ -194,6 +204,27 @@ Off by default. Anyone who can write a script on one server would otherwise have
 console on every server. The proxy refuses and logs each attempt while it is off, and
 logs each command with the server that sent it while it is on. It warns you at startup
 when it is on.
+
+### use player UUIDs in variable names
+
+The same option Skript has, and it has to mean the same thing on every game server.
+
+Skript decides whether `{?coins::%player%}` is stored under the player's UUID or their
+name. That name reaches the proxy already flattened to text, so the proxy cannot tell
+the two apart afterwards. A server set the other way keeps its own separate copy of
+every player-keyed variable, and neither side ever sees the other's writes.
+
+Nothing is refused over this. Each server reports its setting when it connects, and a
+server that disagrees with the proxy is named in the log:
+
+```
+survival has 'use player UUIDs in variable names' set to false in its Skript config,
+but this proxy expects true.
+```
+
+Set Skript's option the same way on every game server, or change this to match what
+they already use. Skript does not rename variables that already exist under the other
+spelling, so flipping it on a live network strands the old ones.
 
 ### debug
 

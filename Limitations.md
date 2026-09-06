@@ -223,7 +223,7 @@ connection drops on its own, and the live server keeps its place on the network.
 
 ## Pushed scripts are replaced, not merged
 
-`plugins/Skript/scripts/network/` on a game server belongs to skNetwork. Every push
+`plugins/Skript/scripts/skNetwork/` on a game server belongs to skNetwork. Every push
 overwrites it, and any file the proxy no longer has is deleted. Edit the copy on the
 proxy instead. See [Script sharing](Script-Sharing).
 

@@ -18,8 +18,11 @@ scripts:
   max-total-mb: 16
 ```
 
-Restart the proxy. It creates `plugins/skNetwork/scripts/` with a `global` folder and a
-short README inside.
+Restart the proxy.
+
+`plugins/skNetwork/scripts/` is created on the first start whether or not the feature is
+on, with a `global` folder and a short README inside, so you can see where scripts go
+before you commit to turning it on.
 
 ## Folders decide who gets what
 
@@ -74,7 +77,7 @@ Put your files in place and run this on the proxy console:
 /sknetproxy push
 ```
 
-Each server writes the files to `plugins/Skript/scripts/network/`, loads them, and
+Each server writes the files to `plugins/Skript/scripts/skNetwork/`, loads them, and
 reports back:
 
 ```
@@ -107,7 +110,7 @@ doesn't look like a failure.
 
 ## Don't edit the files on the game servers
 
-`plugins/Skript/scripts/network/` on each game server belongs to skNetwork. It writes a
+`plugins/Skript/scripts/skNetwork/` on each game server belongs to skNetwork. It writes a
 `README.txt` in there saying the same thing.
 
 Every push overwrites those files, and any file the proxy no longer has is deleted. Edit
@@ -129,16 +132,36 @@ match kills the whole push rather than leaving it half applied.
 
 ## Turning it off again
 
-Set `enabled: false` and the files already on the game servers stay and keep running.
-skNetwork tells you they're there:
+Set `enabled: false` and restart the proxy. Each game server clears
+`plugins/Skript/scripts/skNetwork/` as it reconnects, leaving only the README:
 
 ```
-holding 15 script(s) pushed by the proxy, in plugins/Skript/scripts/network/.
-They keep running even if the proxy stops pushing.
+removed global/economy.sk, the proxy no longer has it
 ```
 
-It won't delete them for you, because a small config mistake would wipe scripts from
-every server at once. Delete the folder yourself when you want them gone.
+Off means the proxy distributes nothing, so a server that is still running what it was
+sent last week is not off. The originals are all on the proxy, so nothing is lost by
+this; turn it back on and push to put them back.
+
+While it is on, a server reports what it is holding at startup:
+
+```
+holding 15 script(s) pushed by the proxy, in plugins/Skript/scripts/skNetwork/.
+Turning script distribution off on the proxy clears them from here on the next connect.
+```
+
+## Upgrading from 0.3.0 or older
+
+These files used to land in `plugins/Skript/scripts/network/`. On the first start after
+updating, each server moves that folder to `skNetwork/` and says so:
+
+```
+moved pushed scripts from plugins/Skript/scripts/network/ to skNetwork/
+```
+
+If both folders somehow exist, nothing is moved and the server warns instead, because
+Skript still loads the old one and nothing pushes to it any more. Check what is in
+`network/` and delete it.
 
 ## Size limits
 
