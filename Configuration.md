@@ -94,6 +94,7 @@ token: "change-me"
 log: network.csv
 flush-interval: 100ms
 compact-when: 2.0
+no-persist: []
 replay-buffer: 10000
 
 scripts:
@@ -173,6 +174,30 @@ At `2.0`, a log with 5000 live variables is compacted once it passes 10000 lines
 keeps one backup as `network.csv.bak`.
 
 Raise it to compact less often, lower it to keep the file smaller.
+
+### no-persist
+
+Variable names that are shared with every server but never written to disk.
+
+```yaml
+no-persist:
+  - "session::*"
+  - "otp::*"
+```
+
+The patterns are the same shape as `/sknetproxy dump`, so `*` matches anything.
+
+A matching variable behaves like any other network variable while the proxy is running.
+Every server gets it, reads are free, atomic changes work. It just never reaches
+`network.csv`, so a proxy restart starts it empty. That is the right home for session
+tokens, one time codes and API keys, which you do not want sitting in a file that keeps
+a deleted value readable until the next compaction.
+
+Empty by default, which means everything is written to disk.
+
+The backends are put right as well as the proxy. When any `no-persist` pattern is set,
+the first sync after a proxy restart is a full snapshot rather than a resume, so no
+server is left holding a value the proxy has thrown away.
 
 ### replay-buffer
 
@@ -257,7 +282,7 @@ Each half has its own name so a command always reaches the place you meant. See
 ```
 
 ```
-skNetwork  │  0.2.0  ·  protocol 8
+skNetwork  │  1.0.0  ·  protocol 14
 │
 │ State      READY
 │ Server     lobby
@@ -288,24 +313,50 @@ Aliases: `/sknetlocal` and `/sknl`.
 ### On the proxy
 
 ```
-/sknetproxy                 state, connected servers, variable count
+/sknetproxy                 state, and a row for each connected server
 /sknetproxy push            send scripts now
 /sknetproxy dump <pattern>  look up variables by name, * is a wildcard
+/sknetproxy log             storage size, compaction and flush times
+/sknetproxy compact         rewrite the log now
+/sknetproxy backup          timestamped copy of the log into backup/
+/sknetproxy reload          re-read config.yml
 ```
 
 ```
-skNetwork  │  0.2.0  ·  protocol 8
+skNetwork  │  1.0.0  ·  protocol 14
+│
+│ Variables  56,183  seq 577,670
+│ Log        4.1 MB  112,904 line(s) for 56,183 key(s), 2.0x
+│ Scripts    14 file(s) at manifest 104
 │
 │ Backends   3 servers
-│ Variables  56,183  seq 577,670
-│ Scripts    14 file(s) at manifest 104
+│   lobby     /127.0.0.1:51420  Skript 2.16.2  seq 577,670  ok
+│   lobby2    /127.0.0.1:51422  Skript 2.16.2  seq 577,668  2 behind
+│   survival  /127.0.0.1:51424  Skript 2.16.2  seq 577,670  ok
 │
 │ /sknetproxy push          send scripts now
 │ /sknetproxy dump <name>   look up a variable, '*' is a wildcard
+│ /sknetproxy log           storage, compaction and backups
+│ /sknetproxy reload        re-read config.yml
 │
 ```
 
+Each server gets a row with the address it connected from, its Skript version, how far
+through the change log it is, and how much is queued for it if it has fallen behind.
+`ok` means it has everything. A server still receiving its first snapshot says `syncing`.
+
 `Backends` turns yellow when nothing is connected.
+
+A server whose `use player UUIDs in variable names` disagrees with the proxy gets a
+second line under its row, and keeps it for as long as it stays connected:
+
+```
+│   survival  /127.0.0.1:51424  Skript 2.16.2  seq 577,670  ok
+│             player UUIDs off here, proxy expects on - two keys for the same player
+```
+
+That one is worth acting on. See
+[use player UUIDs in variable names](#use-player-uuids-in-variable-names).
 
 `dump` uses the name without the prefix and sorts the results:
 
@@ -323,6 +374,76 @@ It shows the first 40 matches and tells you how many more there were. A value wr
 a server with `display-values` off shows as `<8 bytes, no display>`.
 
 Aliases: `/sknetp` and `/sknp`.
+
+### Storage: log, compact and backup
+
+`/sknetproxy log` is everything about the file on disk:
+
+```
+│ File       network.csv  4.1 MB
+│ Lines      112,904 for 56,183 live key(s)
+│ Compacts   at 112,367 line(s)  due on the next write
+│ Flushed    3s ago
+│ Compacted  2h ago
+│
+│ /sknetproxy compact   rewrite the log now
+│ /sknetproxy backup    timestamped copy in backup/
+```
+
+`Lines` against live keys is the ratio `compact-when` acts on. `Compacts` says the line
+count that triggers the next rewrite and how far away it is.
+
+`/sknetproxy compact` does that rewrite now rather than waiting for the threshold, and
+prints what it saved:
+
+```
+│ Compacted  112,904 line(s) -> 56,183
+│ File       4.1 MB -> 2.0 MB
+```
+
+`/sknetproxy backup` writes a timestamped copy into `plugins/skNetwork/backup/`:
+
+```
+│ Backup     backup/network-2026-09-09_16-05-56.csv
+│ Size       2.0 MB
+│ stop the proxy before copying one of these back over the log
+```
+
+Nothing prunes that folder, so old backups stay until you delete them. Two backups in
+the same second overwrite each other, since the stamp is only accurate to the second.
+
+### reload
+
+`/sknetproxy reload` re-reads the proxy's `config.yml` and applies what can be applied
+without restarting. It tells you which keys moved and which need a restart:
+
+```
+│ Reloaded   debug, remote-commands, no-persist
+│ Unchanged  port
+│ restart the proxy to apply those
+│ remote commands are on: a script on any backend now has console on all of them
+│ rewrote network.csv from memory against 1 pattern(s), and the .bak with it
+```
+
+| Applied by reload | Needs a restart |
+|---|---|
+| `scripts.groups` | `bind`, `port`, `token` |
+| `scripts.max-file-kb`, `scripts.max-total-mb` | `log`, `flush-interval`, `compact-when` |
+| `no-persist` | `replay-buffer` |
+| `debug` | `scripts.enabled` |
+| `players` | `use player UUIDs in variable names` |
+| `remote-commands` | |
+
+The ones needing a restart are all owned by something already handed out: an open
+socket, a handshake that has passed, an open file.
+
+Two of these do more than flip a switch. Changing `scripts.groups` or the size limits
+rescans the library and pushes a new manifest, so each server fetches what it gained and
+deletes what it lost. Changing `no-persist` rewrites `network.csv` from memory, and the
+`.bak` with it, so a newly matched value is off the disk straight away. Servers keep it
+in memory, which is what `no-persist` means.
+
+A reload that cannot read the file changes nothing and says so.
 
 ### Permissions
 

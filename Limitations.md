@@ -105,14 +105,52 @@ Deleting a large list is slow. See [Speed](#speed) below.
 
 ## Messages only reach players who are there
 
-`send network message` and `send network action bar` go to whichever server holds
-that player at that moment. Someone who logs off, or switches server, in the same
-instant misses it. There is no queue and no retry.
+`send network message`, `send network action bar`, `send network title`,
+`play network sound` and `set network tab list` all go to whichever server holds that
+player at that moment. Someone who logs off, or switches server, in the same instant
+misses it. There is no queue and no retry.
+
+A targeted send whose players all turn out to be offline reaches nobody. It does not
+fall back to everybody, so getting the target wrong is quiet rather than loud.
 
 The list of who is where changes one tick after a join or quit. Inside `on join`,
 `network players` doesn't include the joining player yet.
 
 See [Network players](Network-Players#timing).
+
+## A UUID only resolves to a player this server knows
+
+`network player "<uuid>"` is turned into a name by your own server, from who is online
+here and from its own player cache. A UUID belonging to somebody this server has never
+seen resolves to nobody, even while another server is holding them.
+
+The proxy routes by name, so there is no way around this from the script side. Use the
+name when you have one.
+
+See [Network players](Network-Players#what-a-uuid-resolves-to).
+
+## Player details are a few seconds old
+
+`ping of`, `ip of`, `display name of`, `locale of` and `playtime of` come from the
+server holding that player, sent every five seconds and only when something changed. A
+ping has to move by 5 milliseconds to count as changed, so it arrives in steps.
+
+Everything is re-sent in full once a minute, so nothing drifts for long. After a proxy
+restart there is a gap of up to five seconds where a player is in the list but has no
+details yet.
+
+Nothing is set for a player nobody is holding.
+
+## The server list ping is the proxy's, not a server's
+
+`network motd`, `network max players` and `network player count` change what the proxy
+answers server list pings with. They do not change any individual server's MOTD, and
+`network player count` has nothing to do with `all network players`, which is always
+the real list.
+
+The values live in `plugins/skNetwork/ping.properties` on the proxy and survive a
+restart. Reset them, or delete that file, to hand the ping back to the proxy's own
+config.
 
 ## Some values cannot travel
 
@@ -128,8 +166,18 @@ appears in its console. Other servers aren't affected.
 
 ## Every server needs the same versions
 
-All servers must run the same skNetwork jar. The proxy checks this when a server
-connects and refuses it with a clear message if the versions differ.
+All servers must run the same skNetwork jar, and the proxy has to be updated at the same
+time as the game servers. The wire protocol changes between releases, and the proxy
+checks it when a server connects and refuses that server with a clear message if the two
+disagree:
+
+```
+protocol mismatch: this proxy speaks 14, lobby speaks 13. Both halves come from
+the same jar, so update whichever one is behind.
+```
+
+Nothing is lost by a mismatch. The refused server keeps its own variables and retries,
+so updating the rest of the network fixes it.
 
 Skript has to be 2.16.0 or newer. On an older Skript, skNetwork registers its storage
 so Skript still loads normally, then refuses to start the network half and says so in

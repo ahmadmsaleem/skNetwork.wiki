@@ -184,6 +184,10 @@ send "You have %{?coins::%player%}%"   # probably still the old value
 | `the atomic change failed` | Refused or timed out. Use only if you treat both the same. |
 | `the atomic change was answered` | An answer arrived, yes or no. |
 
+All four are false in a trigger that never waited. There is no answer to read, so a
+`succeeded` behind a branch that didn't run is false rather than accidentally true, and
+so is `failed`.
+
 Only a refusal proves nothing happened. On a timeout you don't know, so never give a
 reward and never tell the player they weren't charged.
 

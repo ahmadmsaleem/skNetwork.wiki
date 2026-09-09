@@ -175,6 +175,28 @@ writes to different names than the rest of the network and silently stops sharin
 per-player values. See
 [Setup](Setup#two-settings-that-must-match-on-every-server).
 
+## Keeping something off the proxy's disk
+
+Every network variable is written to `network.csv` on the proxy, and a deleted value
+stays readable in that file until the next compaction. That is fine for coins and ranks
+and wrong for a session token.
+
+Name those variables under a branch the proxy is told to keep in memory only:
+
+```yaml
+no-persist:
+  - "session::*"
+```
+
+```applescript
+set {?session::%player%} to {_token}
+```
+
+It behaves like any other network variable while the proxy runs. Every server has it,
+reads are free, atomic changes work. It just never reaches the disk, so a proxy restart
+starts it empty on the proxy and on every server. See
+[Configuration](Configuration#no-persist).
+
 ## Changing the prefix
 
 `?` is the default. Change it in `plugins/skNetwork/config.yml`:

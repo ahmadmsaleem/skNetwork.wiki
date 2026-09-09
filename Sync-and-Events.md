@@ -2,7 +2,7 @@ A server doesn't have the network data the moment it starts. It has to connect t
 proxy and receive everything first. That gap is short, but scripts that ignore it break
 in ways that are hard to find later.
 
-This page covers the startup rule, the three events, and `network server name`.
+This page covers the startup rule, the six events, and `network server name`.
 
 ## The startup problem
 
@@ -32,12 +32,10 @@ Reads still work. They just answer from an empty copy.
 
 ```applescript
 if network is synced:
-	# safe to read and write
-```
+	set {?seen::%player%} to now
 
-```applescript
 if network is not synced:
-	# still starting up
+	send "&eStill starting up. Try again in a moment."
 ```
 
 Guard anything that runs early:
@@ -159,7 +157,7 @@ on network variable change of "coins::%player%":
 
 # RIGHT
 on network variable change of "coins::*":
-	set {_uuid} to the last element of the changed variable split at "::"
+	set {_uuid} to the last element of (the changed variable split at "::")
 ```
 
 ![Sequence diagram: lobby sets coins::notch to 150 and sends MUTATE, the proxy records 100 becoming 150 and sends a DELTA carrying both values to lobby and survival, and the event fires on both with new value 150 and old value 100.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/variable-change.png?v=2)
@@ -177,7 +175,7 @@ command /msg <text> <text>:
 		set {?inbox::%arg-1%} to "%player%: %arg-2%"
 
 on network variable change of "inbox::*":
-	set {_name} to the last element of the changed variable split at "::"
+	set {_name} to the last element of (the changed variable split at "::")
 	set {_who} to {_name} parsed as player
 	if {_who} is online:
 		send "&d[mail] %the new value%" to {_who}
@@ -189,6 +187,82 @@ Deleting a list fires once, with the list name, not once per entry:
 delete {?team::red::*}
 # fires with the changed variable = "team::red::*" and no new value
 ```
+
+## The three player events
+
+These fire on every server, not only the one the player is on. The proxy works out what
+moved and tells everybody.
+
+```applescript
+on network player join:
+	broadcast "&a%event-networkplayer% joined %the new network server%"
+
+on network player quit:
+	broadcast "&7%event-networkplayer% left from %the previous network server%"
+
+on network server switch:
+	broadcast "&e%event-networkplayer%: %the previous network server% -> %the new network server%"
+```
+
+`event-networkplayer` is a [network player](Network-Players#the-networkplayer-type), so
+everything on that page works on it:
+
+```applescript
+on network player join:
+	if playtime of network player event-networkplayer is less than 10 minutes:
+		broadcast "&aWelcome %display name of network player event-networkplayer%!"
+```
+
+Two expressions hold the servers either side of the move:
+
+| Expression | Join | Quit | Switch |
+|---|---|---|---|
+| `the previous network server` | unset | where they left from | where they came from |
+| `the new network server` | where they landed | unset | where they went |
+
+### A move is a switch, not a quit and a join
+
+When somebody changes server, the proxy holds the quit back for a moment. If they turn
+up somewhere else, it becomes one switch instead of a quit followed by a join. So
+`on network player quit` only fires once they are really gone from the network.
+
+### The join event fires on the player's own server too
+
+That server also runs its own `on join`, so both fire there. Compare the two names when
+only the server holding them should act:
+
+```applescript
+on network player join:
+	if the new network server is network server name:
+		# this server has them, do the local work
+		stop
+	broadcast "&7%event-networkplayer% joined %the new network server%"
+```
+
+### These are a diff, not a record of arrivals
+
+The proxy works events out by comparing what each server reports now against what it
+reported before. It has no memory across a restart, so the first report from each
+server after the proxy comes back reads as a fresh arrival, and
+`on network player join` fires again for everyone who was already online. One backend
+reconnecting does the same for its own players.
+
+That makes this safe:
+
+```applescript
+on network player join:
+	set {?online::%event-networkplayer%} to the new network server
+```
+
+and this wrong, because a proxy restart counts as a join:
+
+```applescript
+on network player join:
+	atomically add 1 to {?joins::%event-networkplayer%}
+```
+
+Count joins in Skript's own `on join` on the server holding the player, and use these
+events to rebuild state.
 
 ## network server name
 

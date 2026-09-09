@@ -281,7 +281,7 @@ command /hub:
 			send "&eYou are already in the lobby."
 			stop
 		send "&7Sending you to the lobby..."
-		connect network player "%player%" to "lobby"
+		connect network player player to "lobby"
 ```
 
 The two checks come first because `connect` does nothing when the target is missing,
@@ -297,7 +297,7 @@ command /pay <offline player> <number>:
 		if arg-2 <= 0:
 			send "&cAmount must be positive."
 			stop
-		set {_where} to network server of "%arg-1%"
+		set {_where} to network server of network player arg-1
 		if {_where} is not set:
 			send "&c%arg-1% is not online anywhere."
 			stop
@@ -313,7 +313,7 @@ command /pay <offline player> <number>:
 		atomically add arg-2 to {?eco::bal::%arg-1%} and wait
 		if the atomic change succeeded:
 			send "&aSent $%arg-2% to %arg-1% on %{_where}%."
-			send network message "&a%player% sent you $%arg-2%. You now have $%the atomic result%." to network player "%arg-1%"
+			send network message "&a%player% sent you $%arg-2%. You now have $%the atomic result%." to network player arg-1
 		else:
 			atomically add arg-2 to {?eco::bal::%player%}
 			send "&cCould not send that. Your money was returned."
@@ -328,7 +328,7 @@ One server changes a score, every server sees it change, without polling.
 
 ```applescript
 on network variable change of "score::*":
-	set {_team} to the last element of the changed variable split at "::"
+	set {_team} to the last element of (the changed variable split at "::")
 	broadcast "&6%{_team}% &7now has &f%the new value% &7points (was %the old value% ? 0)"
 
 command /score <text> <number>:
@@ -340,6 +340,62 @@ command /score <text> <number>:
 `the old value` is right even on the server that ran `/score`, because the proxy
 supplies it. Reading the variable yourself inside the event would already show the new
 number there.
+
+## A network join and leave announcer
+
+One file on every server, and everyone hears about it wherever they are. The events
+already fire everywhere, so there is nothing to broadcast by hand.
+
+```applescript
+on network player join:
+	broadcast "&8[&a+&8] &7%event-networkplayer% &8(&7%the new network server%&8)"
+
+on network player quit:
+	broadcast "&8[&c-&8] &7%event-networkplayer%"
+
+on network server switch:
+	broadcast "&8[&e>&8] &7%event-networkplayer% &8-> &7%the new network server%"
+```
+
+Moving between servers gives one switch line, not a leave followed by a join.
+
+A proxy restart replays the joins for everyone already online, so keep this to
+announcements and rebuilding state. Don't add to a running total here. See
+[Sync and events](Sync-and-Events#these-are-a-diff-not-a-record-of-arrivals).
+
+## A welcome that follows the player
+
+The server holding them renders the title, so this works from anywhere.
+
+```applescript
+on network player join:
+	if the new network server is not network server name:
+		stop
+	if playtime of network player event-networkplayer is less than 10 minutes:
+		send network title "&aWelcome to the network" with subtitle "&7Have a look around" to network player event-networkplayer for 4 seconds
+		play network sound "entity.player.levelup" to network player event-networkplayer
+	else:
+		send network message "&aWelcome back, %display name of network player event-networkplayer%." to network player event-networkplayer
+```
+
+The guard at the top means only the server actually holding the player does the work,
+even though every server runs the event.
+
+## A network wide server list
+
+The proxy answers pings, so one script decides what everyone sees before they connect.
+
+```applescript
+on network sync:
+	set network motd to "&aMy Network &7| &fsurvival, skyblock, hubs"
+	set network max players to 500
+
+every 10 seconds:
+	set network player count to size of all network players
+```
+
+`network player count` only changes the number in the server list. It doesn't limit
+anybody, and `all network players` is still the real list.
 
 ## Telling players when the network is down
 

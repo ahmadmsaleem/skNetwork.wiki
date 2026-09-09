@@ -66,6 +66,12 @@ Write a group name with a `/` on the end to include it in another:
 Now `scripts/everything/` reaches `lobby`, `lobby2`, and `survival` without listing the
 hubs twice.
 
+Editing `groups` does not need a restart. Run `/sknetproxy reload` on the proxy and it
+rescans and pushes, so each server fetches what it gained and deletes what it lost. The
+same goes for `max-file-kb` and `max-total-mb`. Turning `scripts.enabled` on or off is
+the one part that still needs a restart. See
+[Configuration](Configuration#reload).
+
 A group that includes itself, directly or through a chain, is a mistake. The proxy finds
 it at startup and prints the chain instead of crashing later.
 

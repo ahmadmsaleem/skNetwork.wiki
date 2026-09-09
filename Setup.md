@@ -192,24 +192,30 @@ servers keep retrying until the proxy answers.
 Type `/sknetproxy` in the proxy console:
 
 ```
-skNetwork  │  0.2.0  ·  protocol 8
+skNetwork  │  1.0.0  ·  protocol 14
+│
+│ Variables  0  seq 0
+│ Log        87 B  0 line(s) for 0 key(s), 0.0x
+│ Scripts    off
 │
 │ Backends   2 servers
-│ Variables  0  seq 0
-│ Scripts    off
+│   lobby     /127.0.0.1:51420  Skript 2.16.2  seq 0  ok
+│   survival  /127.0.0.1:51424  Skript 2.16.2  seq 0  ok
 │
 │ /sknetproxy push          send scripts now
 │ /sknetproxy dump <name>   look up a variable, '*' is a wildcard
+│ /sknetproxy log           storage, compaction and backups
+│ /sknetproxy reload        re-read config.yml
 │
 ```
 
-`Backends` is how many game servers are connected. If it says 0, check the token and the
-port.
+`Backends` is how many game servers are connected, with a row for each. If it says 0,
+check the token and the port.
 
 Type `/sknet` on a game server:
 
 ```
-skNetwork  │  0.2.0  ·  protocol 8
+skNetwork  │  1.0.0  ·  protocol 14
 │
 │ State      READY
 │ Server     lobby
@@ -300,9 +306,13 @@ On a game server, `/sknet`:
 On the proxy, `/sknetproxy`:
 
 ```
-/sknetproxy                 state, connected servers, variable count
+/sknetproxy                 state, and a row for each connected server
 /sknetproxy push            send scripts now
 /sknetproxy dump <pattern>  look up variables, * matches anything
+/sknetproxy log             storage size, compaction and flush times
+/sknetproxy compact         rewrite the log now
+/sknetproxy backup          timestamped copy of the log into backup/
+/sknetproxy reload          re-read config.yml
 ```
 
 `/sknetproxy dump` uses the name without the prefix, so `{?coins::123}` is `coins::123`.
