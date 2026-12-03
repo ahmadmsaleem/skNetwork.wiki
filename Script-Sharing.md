@@ -109,7 +109,8 @@ lobby: 15 loaded, 5 error(s) from manifest 95
   -> global/wikitest.sk:66 Can't understand this expression: the atomic change succeeded
 ```
 
-No need to open each server's console.
+No need to open each server's console. `/sknet` on a game server also shows how many
+errors its last load had.
 
 Style warnings are listed separately with a `~` in front, so a script that loaded fine
 doesn't look like a failure.
@@ -129,6 +130,10 @@ the copy on the proxy and push again.
 3. The proxy sends those files.
 4. The server writes them to a staging folder first.
 5. Once every file has arrived, it swaps them into place and reloads.
+
+A push that arrives while the server is still loading the last one waits for that load
+to finish, and only the newest push is loaded. A restart doesn't reload anything when
+the files on disk already match what the proxy has.
 
 ![Sequence diagram: the proxy sends a MANIFEST of files and hashes, lobby FETCHes only what changed, the proxy sends each FILE, and lobby returns a LOAD_RESULT.](https://raw.githubusercontent.com/wiki/ahmadmsaleem/skNetwork/resources/img/script-push.png?v=2)
 

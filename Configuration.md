@@ -134,6 +134,13 @@ bound to 0.0.0.0 with the default token. Anyone who can reach port 25580
 can read and write every network variable you have.
 ```
 
+It also warns when it listens on more than loopback with a token shorter than 16
+characters, and whenever `bind` isn't loopback, because the token and every variable
+travel unencrypted.
+
+An address that sends a wrong token 5 times is ignored for a minute, and the proxy logs
+that once. Loopback is never blocked.
+
 ### log
 
 The file every change is written to, inside `plugins/skNetwork/`. The proxy reads it back
@@ -282,7 +289,7 @@ Each half has its own name so a command always reaches the place you meant. See
 ```
 
 ```
-skNetwork  │  1.0.0  ·  protocol 14
+skNetwork  │  1.2.0  ·  protocol 14
 │
 │ State      READY
 │ Server     lobby
@@ -301,8 +308,10 @@ gone. A red `Storage` line reading `NOT CONFIGURED` means Skript isn't routing a
 to skNetwork on this server.
 
 Extra rows appear only when they matter. `Refused` counts outbound writes the proxy
-wouldn't take, `Waiting` counts atomic changes still without an answer, and
-`Last error` shows why the last connection ended.
+wouldn't take, and `Waiting` counts atomic changes still without an answer. When the
+server isn't connected, `Problem` shows why, with a hint under it for the setting that
+usually fixes it. With script sharing on, `Scripts` shows how many pushed scripts the
+server holds, the manifest they came from, and how many errors the last load had.
 
 `resync` and `reconnect` differ by one thing. `reconnect` asks the proxy for what was
 missed. `resync` throws the local copy away and pulls everything, which is slower but
@@ -323,7 +332,7 @@ Aliases: `/sknetlocal` and `/sknl`.
 ```
 
 ```
-skNetwork  │  1.0.0  ·  protocol 14
+skNetwork  │  1.2.0  ·  protocol 14
 │
 │ Variables  56,183  seq 577,670
 │ Log        4.1 MB  112,904 line(s) for 56,183 key(s), 2.0x

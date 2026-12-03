@@ -5,22 +5,20 @@ It works out where it's running and turns on the right half.
 
 | | Works with | Recommended |
 |---|---|---|
-| Java | 25 | 25 |
+| Java | 21 or newer | 21 or 25 |
 | Minecraft | 1.21 to 26.2 | 26.1.2 |
 | Skript | 2.16.0 or newer | 2.16.2 |
 | Proxy | BungeeCord or Velocity | either |
 
 The proxy doesn't need Skript. Only the game servers do.
 
-Check your Java first. skNetwork needs Java 25 and won't load on Java 21 or older,
-whatever Minecraft version you run. On the wrong Java you get this:
+Check your Java first. skNetwork is built for Java 21, so it loads on 21 and on every
+version after it. On Java 17 or older you get this:
 
 ```
-UnsupportedClassVersionError: class file version 69.0, this version of the
-Java Runtime only recognizes class file versions up to 65.0
+UnsupportedClassVersionError: class file version 65.0, this version of the
+Java Runtime only recognizes class file versions up to 61.0
 ```
-
-Both rules apply together, so a 1.21 server also has to start on Java 25.
 
 ```
 java -version
@@ -31,7 +29,8 @@ Cracked servers work. skNetwork never looks at who a player is, and it was teste
 [Limitations](Limitations#cracked-servers-and-offline-mode) first.
 
 Tested on Minecraft 1.21.11 and 26.1.2, Skript 2.16.2, BungeeCord 26.1 and Velocity
-4.1.1. On an older Skript, skNetwork refuses to start and says so in the console.
+4.1.1, on Java 21 and on Java 25. On an older Skript, skNetwork refuses to start and
+says so in the console.
 
 ## How it works
 
@@ -51,7 +50,8 @@ Variables starting with `?` are network variables. Everything else stays local.
 
 Put `skNetwork.jar` into the `plugins` folder of your BungeeCord or Velocity proxy.
 Start the proxy once, then stop it. This creates
-`plugins/skNetwork/config.yml`.
+`plugins/skNetwork/config.yml`. On Velocity the folder is lowercase:
+`plugins/sknetwork/config.yml`.
 
 ## Step 2: set a password on the proxy
 
@@ -72,6 +72,53 @@ if your proxy and game servers share a machine. If they don't, read
 
 `port: 25580` is the port skNetwork listens on. It can't be 25565, your Minecraft server
 already uses that.
+
+### Proxy and game servers on different machines
+
+Two settings change: where the proxy listens, and where the game servers look for it.
+
+On the proxy:
+
+```yaml
+bind: 0.0.0.0
+port: 25580
+token: "<a long random password>"
+```
+
+`0.0.0.0` means "listen on every network card of this machine". You can also put the
+proxy machine's own address there, like `192.168.1.10`.
+
+On each game server:
+
+```yaml
+proxy:
+  host: 192.168.1.10
+  port: 25580
+  token: "<the same password>"
+```
+
+`host` is the address of the proxy machine, as the game server sees it. Never put
+`0.0.0.0` here. It only makes sense for `bind`, and on most systems it quietly points
+back at the game server itself.
+
+A few things to check:
+
+- `port` is skNetwork's own port, not the Minecraft port players use. Players connect
+  to 25565, game servers connect to 25580.
+- Open the skNetwork port in the firewall of the proxy machine, but only for your game
+  servers. Nobody else needs it.
+- On a hosting panel (like Pterodactyl) the panel gives you the ports. Ask for an extra
+  port for skNetwork, use it as `port`, and use the address the panel shows as `host`.
+- Use a long random token. The proxy warns at startup when it listens on the network
+  with a token shorter than 16 characters.
+
+The connection is not encrypted. The proxy says so at startup whenever `bind` is not
+`127.0.0.1`. Read [Limitations](Limitations#security) before you do this over the
+internet.
+
+If a game server sends the wrong token 5 times in a row, the proxy ignores its address
+for a minute and logs that once. Fix the token and wait a minute, or restart the proxy.
+Game servers on the same machine as the proxy are never blocked.
 
 ## Step 3: install on each game server
 
@@ -192,7 +239,7 @@ servers keep retrying until the proxy answers.
 Type `/sknetproxy` in the proxy console:
 
 ```
-skNetwork  │  1.0.0  ·  protocol 14
+skNetwork  │  1.2.0  ·  protocol 14
 │
 │ Variables  0  seq 0
 │ Log        87 B  0 line(s) for 0 key(s), 0.0x
@@ -215,7 +262,7 @@ check the token and the port.
 Type `/sknet` on a game server:
 
 ```
-skNetwork  │  1.0.0  ·  protocol 14
+skNetwork  │  1.2.0  ·  protocol 14
 │
 │ State      READY
 │ Server     lobby
@@ -231,6 +278,19 @@ skNetwork  │  1.0.0  ·  protocol 14
 
 You want `State` to say `READY` in green and a `Storage` line saying `routing`. Red
 `NOT CONFIGURED` means Skript didn't read the block from step 5.
+
+When the server is not connected, `/sknet` adds a `Problem` line with the reason and a
+hint under it:
+
+```
+│ State      DISCONNECTED  writes are refused
+│ Proxy      127.0.0.1:25580
+│ Problem    rejected: bad token - check 'proxy.token' in lobby's config.yml ...
+│ proxy.token here must match 'token' on the proxy
+```
+
+With script sharing on, a `Scripts` line shows how many pushed scripts the server holds,
+the manifest they came from, and how many errors the last load had.
 
 ## Step 7: try it
 
@@ -366,6 +426,11 @@ The proxy console always works, with no setup.
 
 | Problem | What to check |
 |---|---|
+| `Problem  Connection refused` | Nothing listens there. Is the proxy running? Do `proxy.host` and `proxy.port` point at the proxy's `bind` and `port`? |
+| `Problem  unknown host ...` | `proxy.host` is not a name the game server can look up. Use the IP address. |
+| `Problem  ... timed out` | Wrong `proxy.host`, or a firewall blocks the port. |
+| `Problem  EOFException` | `proxy.port` is probably the Minecraft port, or the proxy is ignoring this address after too many bad tokens. |
+| `Problem  rejected: bad token` | `proxy.token` on the game server and `token` on the proxy differ. |
 | `backends: 0` on the proxy | The token on both sides, and the port. The game server console prints the reason. |
 | `storage: NOT CONFIGURED` | Step 5. Restart the server once if this is its first start. |
 | `protocol mismatch` in the console | One machine has an older jar. Use the same jar everywhere. |
@@ -376,6 +441,20 @@ The proxy console always works, with no setup.
 
 Turn on `debug: true` in the proxy config to see every change it applies, with the
 server that sent it.
+
+### What needs a restart
+
+| Where | Setting | How to apply it |
+|---|---|---|
+| Proxy | `scripts.groups`, `no-persist`, `debug`, `players`, `remote-commands`, the two script size limits | `/sknetproxy reload` |
+| Proxy | everything else (`bind`, `port`, `token`, `log`, ...) | restart the proxy |
+| Game server | anything in its `config.yml` | restart the game server |
+
+`/sknetproxy reload` tells you which settings changed and which ones still need a
+restart.
+
+Start order does not matter. Game servers keep retrying until the proxy answers, and
+reconnect by themselves when either side restarts.
 
 ## Next
 

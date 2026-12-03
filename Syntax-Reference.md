@@ -173,7 +173,7 @@ All six are on [Sync and events](Sync-and-Events).
 
 | Command | Where | Does |
 |---|---|---|
-| `/sknet` | game server | State, proxy, copy size, latency. |
+| `/sknet` | game server | State, proxy, copy size, latency, and why it isn't connected. |
 | `/sknet resync` | game server | Throw the copy away and pull everything again. |
 | `/sknet reconnect` | game server | Drop the connection and resume where it stopped. |
 | `/sknetproxy` | proxy | State, and a row for each connected server. |
